@@ -1144,9 +1144,81 @@ def admin_page():
             [
                 f"📤 លិខិតចេញ ({len(outgoing_rows)})",
                 f"📥 លិខិតចូល ({len(incoming_rows)})",
-                f"📋 បញ្ជីរួម ({len(records)})",
             ]
         )
+        import streamlit as st
+
+# ផ្ទាំង Popup សម្រាប់កែប្រែទិន្នន័យ
+@st.dialog("✏️ កែប្រែព័ត៌មានលិខិត")
+def edit_dialog(row, table_type):
+    with st.form(f"edit_form_{table_type}_{row['id']}"):
+        doc_no = st.text_input("លេខលិខិត", value=row["doc_no"])
+        doc_date = st.text_input("កាលបរិច្ឆេទ", value=str(row["doc_date"]))
+        subject = st.text_input("កម្មវត្ថុ", value=row["subject"])
+        unit = st.text_input("អង្គភាពពាក់ព័ន្ធ", value=row["unit"])
+        note = st.text_area("កំណត់សម្គាល់", value=row["note"])
+
+        if st.form_submit_button("💾 រក្សាទុកការកែប្រែ", type="primary"):
+            # TODO: ដាក់កូដ Update ចូល Database / Google Sheet របស់អ្នកនៅទីនេះ
+            # update_record(row["id"], table_type, doc_no, doc_date, subject, unit, note)
+            st.success("បានកែប្រែដោយជោគជ័យ!")
+            st.rerun()
+
+# ផ្ទាំង Popup សម្រាប់បញ្ជាក់ការលុប
+@st.dialog("🗑️ បញ្ជាក់ការលុប")
+def delete_dialog(row, table_type):
+    st.warning(f"តើអ្នកពិតជាចង់លុបលិខិតលេខ **{row['doc_no']}** មែនទេ? ការលុបមិនអាចត្រឡប់វិញបានទេ។")
+    col1, col2 = st.columns(2)
+    with col1:
+        if st.button("✅ បាទ/ចាស លុប", type="primary", use_container_width=True):
+            # TODO: ដាក់កូដ Delete ពី Database / Google Sheet របស់អ្នកនៅទីនេះ
+            # delete_record(row["id"], table_type)
+            st.success("បានលុបរួចរាល់!")
+            st.rerun()
+    with col2:
+        if st.button("❌ បោះបង់", use_container_width=True):
+            st.rerun()
+
+# អនុគមន៍បង្ហាញតារាងជាមួយប៊ូតុង កែប្រែ និង លុប
+def render_doc_table(df, table_type):
+    if df.empty:
+        st.info("មិនទាន់មានទិន្នន័យទេ។")
+        return
+
+    # ក្បាលតារាង
+    h1, h2, h3, h4, h5, h6, h7 = st.columns([1.8, 1.3, 1.8, 1.5, 1.5, 1.0, 1.3])
+    h1.markdown("**លេខលិខិត**")
+    h2.markdown("**កាលបរិច្ឆេទ**")
+    h3.markdown("**កម្មវត្ថុ**")
+    h4.markdown("**អង្គភាពពាក់ព័ន្ធ**")
+    h5.markdown("**កំណត់សម្គាល់**")
+    h6.markdown("**ស្ថានភាព**")
+    h7.markdown("**សកម្មភាព**")
+    st.divider()
+
+    # ទិន្នន័យតាមជួរ
+    for idx, row in df.iterrows():
+        c1, c2, c3, c4, c5, c6, c7 = st.columns([1.8, 1.3, 1.8, 1.5, 1.5, 1.0, 1.3])
+        c1.write(row["doc_no"])
+        c2.write(str(row["doc_date"]))
+        c3.write(row["subject"])
+        c4.write(row["unit"])
+        c5.write(row["note"])
+        c6.write(row["status"])
+
+        with c7:
+            btn_edit, btn_del = st.columns(2)
+            with btn_edit:
+                if st.button("✏️", key=f"edit_{table_type}_{row['id']}", help="កែប្រែ"):
+                    edit_dialog(row, table_type)
+            with btn_del:
+                if st.button("🗑️", key=f"del_{table_type}_{row['id']}", help="លុប"):
+                    delete_dialog(row, table_type)
+        with tab_out:
+    render_doc_table(df_out, table_type="outgoing")
+
+        with tab_in:
+    render_doc_table(df_in, table_type="incoming")
         with sub_out:
             _render_records_table(outgoing_rows)
         with sub_in:
@@ -1154,7 +1226,7 @@ def admin_page():
         with sub_all:
             _render_records_table(records)
 
-    with t3:
+        with t3:
         corr_res = api("listCorrections")
         items = corr_res.get("corrections") or corr_res.get("data") or []
         pending = [x for x in items if str(x.get("status", "")).lower() == "pending"]
