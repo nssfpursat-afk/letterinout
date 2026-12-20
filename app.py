@@ -1139,129 +1139,91 @@ def admin_page():
                 incoming_count=len(incoming_rows),
                 keyword=keyword.strip(),
             )
+import pandas as pd
+import streamlit as st
 
-        sub_out, sub_in, sub_all = st.tabs(
-            [
-                f"📤 លិខិតចេញ ({len(outgoing_rows)})",
-                f"📥 លិខិតចូល ({len(incoming_rows)})",
-            ]
-        )
-        import streamlit as st
 
-# ផ្ទាំង Popup សម្រាប់កែប្រែទិន្នន័យ
 @st.dialog("✏️ កែប្រែព័ត៌មានលិខិត")
-def edit_dialog(row, table_type):
-    with st.form(f"edit_form_{table_type}_{row['id']}"):
-        doc_no = st.text_input("លេខលិខិត", value=row["doc_no"])
-        doc_date = st.text_input("កាលបរិច្ឆេទ", value=str(row["doc_date"]))
-        subject = st.text_input("កម្មវត្ថុ", value=row["subject"])
-        unit = st.text_input("អង្គភាពពាក់ព័ន្ធ", value=row["unit"])
-        note = st.text_area("កំណត់សម្គាល់", value=row["note"])
+def edit_dialog(record: dict, doc_type: str):
+    rid = str(record.get("id") or record.get("record_id") or record.get("doc_no") or "")
+    doc_no = record.get("doc_no") or record.get("document_no") or ""
+    doc_date = record.get("doc_date") or record.get("date") or ""
+    subject = record.get("subject") or ""
+    unit = record.get("unit") or record.get("department") or ""
+    note = record.get("note") or record.get("remarks") or ""
+
+    with st.form(f"edit_form_{doc_type}_{rid}"):
+        new_doc_no = st.text_input("លេខលិខិត", value=str(doc_no))
+        new_doc_date = st.text_input("កាលបរិច្ឆេទ", value=str(doc_date))
+        new_subject = st.text_input("កម្មវត្ថុ", value=str(subject))
+        new_unit = st.text_input("អង្គភាពពាក់ព័ន្ធ", value=str(unit))
+        new_note = st.text_area("កំណត់សម្គាល់", value=str(note))
 
         if st.form_submit_button("💾 រក្សាទុកការកែប្រែ", type="primary"):
-            # TODO: ដាក់កូដ Update ចូល Database / Google Sheet របស់អ្នកនៅទីនេះ
-            # update_record(row["id"], table_type, doc_no, doc_date, subject, unit, note)
+            # TODO: ភ្ជាប់ API ទៅ Apps Script (ឧ. action="updateRecord")
+            # api("updateRecord", doc_type=doc_type, id=rid, doc_no=new_doc_no, ...)
             st.success("បានកែប្រែដោយជោគជ័យ!")
             st.rerun()
 
-# ផ្ទាំង Popup សម្រាប់បញ្ជាក់ការលុប
+
 @st.dialog("🗑️ បញ្ជាក់ការលុប")
-def delete_dialog(row, table_type):
-    st.warning(f"តើអ្នកពិតជាចង់លុបលិខិតលេខ **{row['doc_no']}** មែនទេ? ការលុបមិនអាចត្រឡប់វិញបានទេ។")
+def delete_dialog(record: dict, doc_type: str):
+    rid = str(record.get("id") or record.get("record_id") or record.get("doc_no") or "")
+    doc_no = record.get("doc_no") or record.get("document_no") or rid
+
+    st.warning(f"តើអ្នកពិតជាចង់លុបលិខិតលេខ **{doc_no}** មែនទេ? ការលុបមិនអាចត្រឡប់វិញបានទេ។")
     col1, col2 = st.columns(2)
     with col1:
         if st.button("✅ បាទ/ចាស លុប", type="primary", use_container_width=True):
-            # TODO: ដាក់កូដ Delete ពី Database / Google Sheet របស់អ្នកនៅទីនេះ
-            # delete_record(row["id"], table_type)
+            # TODO: ភ្ជាប់ API ទៅ Apps Script (ឧ. action="deleteRecord")
+            # api("deleteRecord", doc_type=doc_type, id=rid)
             st.success("បានលុបរួចរាល់!")
             st.rerun()
     with col2:
         if st.button("❌ បោះបង់", use_container_width=True):
             st.rerun()
 
-# អនុគមន៍បង្ហាញតារាងជាមួយប៊ូតុង កែប្រែ និង លុប
-def render_doc_table(df, table_type):
-    if df.empty:
+
+def render_doc_table(rows, doc_type: str):
+    if isinstance(rows, pd.DataFrame):
+        records = rows.to_dict(orient="records")
+    else:
+        records = list(rows or [])
+
+    if not records:
         st.info("មិនទាន់មានទិន្នន័យទេ។")
         return
 
-    # ក្បាលតារាង
-    h1, h2, h3, h4, h5, h6, h7 = st.columns([1.8, 1.3, 1.8, 1.5, 1.5, 1.0, 1.3])
-    h1.markdown("**លេខលិខិត**")
-    h2.markdown("**កាលបរិច្ឆេទ**")
-    h3.markdown("**កម្មវត្ថុ**")
-    h4.markdown("**អង្គភាពពាក់ព័ន្ធ**")
-    h5.markdown("**កំណត់សម្គាល់**")
-    h6.markdown("**ស្ថានភាព**")
-    h7.markdown("**សកម្មភាព**")
+    widths = [1.8, 1.3, 1.8, 1.5, 1.5, 1.0, 1.3]
+    headers = [
+        "លេខលិខិត",
+        "កាលបរិច្ឆេទ",
+        "កម្មវត្ថុ",
+        "អង្គភាពពាក់ព័ន្ធ",
+        "កំណត់សម្គាល់",
+        "ស្ថានភាព",
+        "សកម្មភាព",
+    ]
+    cols = st.columns(widths)
+    for col, title in zip(cols, headers):
+        col.markdown(f"**{title}**")
     st.divider()
 
-    # ទិន្នន័យតាមជួរ
-    for idx, row in df.iterrows():
-        c1, c2, c3, c4, c5, c6, c7 = st.columns([1.8, 1.3, 1.8, 1.5, 1.5, 1.0, 1.3])
-        c1.write(row["doc_no"])
-        c2.write(str(row["doc_date"]))
-        c3.write(row["subject"])
-        c4.write(row["unit"])
-        c5.write(row["note"])
-        c6.write(row["status"])
+    for idx, row in enumerate(records):
+        rid = str(row.get("id") or row.get("record_id") or idx)
+        c1, c2, c3, c4, c5, c6, c7 = st.columns(widths)
+        c1.write(str(row.get("doc_no") or row.get("document_no") or ""))
+        c2.write(str(row.get("doc_date") or row.get("date") or ""))
+        c3.write(str(row.get("subject") or ""))
+        c4.write(str(row.get("unit") or row.get("department") or ""))
+        c5.write(str(row.get("note") or row.get("remarks") or ""))
+        c6.write(str(row.get("status") or ""))
 
         with c7:
             btn_edit, btn_del = st.columns(2)
             with btn_edit:
-                if st.button("✏️", key=f"edit_{table_type}_{row['id']}", help="កែប្រែ"):
-                    edit_dialog(row, table_type)
+                if st.button("✏️", key=f"edit_{doc_type}_{rid}_{idx}", help="កែប្រែ"):
+                    edit_dialog(row, doc_type)
             with btn_del:
-                if st.button("🗑️", key=f"del_{table_type}_{row['id']}", help="លុប"):
-                    delete_dialog(row, table_type)
-        with tab_out:
-    render_doc_table(df_out, table_type="outgoing")
-
-        with tab_in:
-    render_doc_table(df_in, table_type="incoming")
-        with sub_out:
-            _render_records_table(outgoing_rows)
-        with sub_in:
-            _render_records_table(incoming_rows)
-        with sub_all:
-            _render_records_table(records)
-
-        with t3:
-        corr_res = api("listCorrections")
-        items = corr_res.get("corrections") or corr_res.get("data") or []
-        pending = [x for x in items if str(x.get("status", "")).lower() == "pending"]
-        if not pending:
-            st.info("មិនមានសំណើកំពុងរង់ចាំ។")
-        for x in pending:
-            cid = str(x.get("correction_id") or x.get("requestId") or "")
-            with st.expander(f'{x.get("document_no") or x.get("docNumber") or "—"} — {x.get("requested_by") or x.get("requestedBy") or "—"}'):
-                st.write("ចំណុចត្រូវកែ៖", x.get("field") or "—")
-                st.write("តម្លៃថ្មី៖", x.get("requested_value") or x.get("proposedChanges") or "—")
-                st.write("មូលហេតុ៖", x.get("reason") or "—")
-                with st.form("corr_" + cid):
-                    replacement = st.text_input("តម្លៃដែល Admin អនុម័ត", x.get("requested_value") or x.get("proposedChanges") or "")
-                    decision = st.radio("លទ្ធផល", ["Approved", "Rejected"], horizontal=True)
-                    if st.form_submit_button("ដោះស្រាយ", type="primary"):
-                        api(
-                            "resolveCorrection",
-                            correction_id=cid,
-                            username=st.session_state.user,
-                            decision=decision,
-                            replacement=replacement,
-                        )
-                        st.rerun()
-
-
-if "user" not in st.session_state:
-    login()
-else:
-    with st.sidebar:
-        st.markdown("## 📘 ប្រព័ន្ធលិខិត")
-        st.write("អ្នកប្រើ៖ " + st.session_state.user)
-        st.write("តួនាទី៖ " + ("Admin" if st.session_state.role == "admin" else "Staff"))
-        st.divider()
-        if st.button("ចាកចេញ", use_container_width=True):
-            for k in ["user", "role", "draft", "editing", "last_confirmed", "trigger_pdf_once"]:
-                st.session_state.pop(k, None)
-            st.rerun()
-    admin_page() if st.session_state.role == "admin" else staff_page()
+                if st.button("🗑️", key=f"del_{doc_type}_{rid}_{idx}", help="លុប"):
+                    delete_dialog(row, doc_type)
