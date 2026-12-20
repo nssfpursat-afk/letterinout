@@ -1,5 +1,6 @@
 from datetime import date, datetime
 import io
+import pandas as pd
 import requests
 import streamlit as st
 import streamlit.components.v1 as components
@@ -127,7 +128,6 @@ st.markdown(
     background-color: var(--surface-bg);
 }
 
-/* កំណត់ Font និងពណ៌អក្សរខ្មែរទូទៅ ដោយមិនសង្កត់លើ Icon */
 [data-testid="stAppViewContainer"] .main,
 [data-testid="stMarkdownContainer"],
 [data-testid="stMarkdownContainer"] *,
@@ -141,7 +141,6 @@ input, textarea, select {
     text-shadow: none !important;
 }
 
-/* រក្សា Font Icon ដើមរបស់ Streamlit ឱ្យដំណើរការធម្មតា */
 [data-testid="stIconMaterial"],
 .material-symbols-rounded,
 .material-symbols-outlined {
@@ -152,7 +151,6 @@ input, textarea, select {
     text-transform: none !important;
 }
 
-/* ជំនួសប៊ូតុងបើក Sidebar (ពេល Sidebar បិទ) ទៅជាសញ្ញា ☰ */
 [data-testid="stSidebarCollapsedControl"] button > *,
 [data-testid="collapsedControl"] button > * {
     display: none !important;
@@ -191,7 +189,6 @@ input, textarea, select {
     display: inline-block !important;
 }
 
-/* ស្ដារ Icon ភ្នែក (visibility) ក្នុងប្រអប់ពាក្យសម្ងាត់ */
 [data-testid="stTextInput"] [data-testid="stIconMaterial"],
 [data-testid="stTextInput"] button [data-testid="stIconMaterial"] {
     font-family: "Material Symbols Rounded", "Material Icons" !important;
@@ -201,7 +198,6 @@ input, textarea, select {
     opacity: 1 !important;
 }
 
-/* បង្កើន padding-top ឱ្យផុតពីរបារ Header របស់ Streamlit */
 .block-container,
 [data-testid="stAppViewContainer"] .main .block-container,
 section.main > div.block-container {
@@ -215,7 +211,6 @@ section.main > div.block-container {
     padding-bottom: 0.7rem !important;
 }
 
-/* Sidebar styling */
 [data-testid="stSidebar"] {
     background: linear-gradient(180deg, var(--navy-dark) 0%, var(--navy-main) 100%) !important;
     border-right: 1px solid rgba(255, 255, 255, 0.08);
@@ -244,7 +239,6 @@ section.main > div.block-container {
     margin: 0.65rem 0 !important;
 }
 
-/* Logout button inside sidebar */
 [data-testid="stSidebar"] .stButton > button {
     background-color: #ffffff !important;
     color: #0f3559 !important;
@@ -264,7 +258,6 @@ section.main > div.block-container {
     font-weight: 600 !important;
 }
 
-/* Page Title Banner */
 .doc-title {
     background: linear-gradient(95deg, var(--navy-dark) 0%, var(--navy-main) 55%, var(--navy-light) 100%);
     color: #ffffff !important;
@@ -280,7 +273,6 @@ section.main > div.block-container {
     overflow: visible !important;
 }
 
-/* Draft Number Highlight Box */
 .number-box {
     background: linear-gradient(180deg, #f4f9ff 0%, var(--soft-blue-bg) 100%);
     border: 1px solid var(--soft-blue-border);
@@ -312,7 +304,6 @@ section.main > div.block-container {
     margin-top: 1px;
 }
 
-/* Badges for Outgoing vs Incoming */
 .doc-badge {
     display: inline-block;
     padding: 2px 9px;
@@ -332,7 +323,6 @@ section.main > div.block-container {
     border: 1px solid #99f6e4;
 }
 
-/* Record Details Grid */
 .rec-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -362,7 +352,6 @@ section.main > div.block-container {
     word-break: break-word;
 }
 
-/* Compact Save (💾) Droplist Button */
 .compact-save-popover [data-testid="stPopover"] > button {
     width: 40px !important;
     height: 40px !important;
@@ -386,19 +375,14 @@ section.main > div.block-container {
     display: none !important;
 }
 
-/* លាក់ iframe print trigger */
 iframe[title="streamlit_components_v1.components_html"] {
     display: none !important;
 }
 
-/* =====================================================================
-   កែឱ្យ "ឈ្មោះម្ចាស់លិខិត" ស្មើនឹងប្រអប់ផ្សេងៗ (កម្ពស់ + Placeholder)
-   ===================================================================== */
 [data-testid="stTextInput"]:has(input[aria-label*="ឈ្មោះម្ចាស់លិខិត"]) {
     padding: 0 !important;
     margin-bottom: 0.35rem !important;
 }
-
 [data-testid="stTextInput"]:has(input[aria-label*="ឈ្មោះម្ចាស់លិខិត"]) [data-testid="stWidgetLabel"] p {
     font-family: var(--font-khmer) !important;
     font-size: 14px !important;
@@ -408,7 +392,6 @@ iframe[title="streamlit_components_v1.components_html"] {
     padding: 0 !important;
     margin: 0 0 0.15rem 0 !important;
 }
-
 [data-testid="stTextInput"]:has(input[aria-label*="ឈ្មោះម្ចាស់លិខិត"]) div[data-baseweb="base-input"],
 [data-testid="stTextInput"]:has(input[aria-label*="ឈ្មោះម្ចាស់លិខិត"]) div[data-baseweb="input"] {
     min-height: 42px !important;
@@ -417,7 +400,6 @@ iframe[title="streamlit_components_v1.components_html"] {
     background-color: #ffffff !important;
     align-items: center !important;
 }
-
 [data-testid="stTextInput"]:has(input[aria-label*="ឈ្មោះម្ចាស់លិខិត"]) input {
     font-family: var(--font-khmer) !important;
     font-size: 14px !important;
@@ -427,7 +409,6 @@ iframe[title="streamlit_components_v1.components_html"] {
     margin: 0 !important;
     height: 100% !important;
 }
-
 [data-testid="stTextInput"]:has(input[aria-label*="ឈ្មោះម្ចាស់លិខិត"]) input::placeholder {
     font-family: var(--font-khmer) !important;
     font-size: 13.5px !important;
@@ -435,12 +416,10 @@ iframe[title="streamlit_components_v1.components_html"] {
     color: #8a95a6 !important;
     opacity: 1 !important;
 }
-
 [data-testid="stHorizontalBlock"] {
     align-items: flex-start !important;
     gap: 0.75rem !important;
 }
-
 [data-testid="stTextInput"]:has(input[aria-label*="ឈ្មោះម្ចាស់លិខិត"]) [data-testid="stWidgetLabel"],
 [data-testid="stTextInput"]:has(input[aria-label*="កំណត់សម្គាល់"]) [data-testid="stWidgetLabel"] {
     min-height: 28px !important;
@@ -448,14 +427,10 @@ iframe[title="streamlit_components_v1.components_html"] {
     align-items: flex-end !important;
     margin-bottom: 4px !important;
 }
-
 [data-testid="stTextInput"]:has(input[aria-label*="ឈ្មោះម្ចាស់លិខិត"]) {
     margin-top: -2px !important;
 }
 
-/* =====================================================================
-   ប្លុកសញ្ញាផ្កាយក្រហម (*) សម្រាប់ Field ដែលមិនអាចរំលងបាន
-   ===================================================================== */
 [data-testid="stTextInput"]:has(input[aria-label*="កម្មវត្ថុ / ខ្លឹមសារលិខិត"]) [data-testid="stWidgetLabel"] p::after,
 [data-testid="stTextArea"]:has(textarea[aria-label*="កម្មវត្ថុ / ខ្លឹមសារលិខិត"]) [data-testid="stWidgetLabel"] p::after,
 [data-testid="stTextInput"]:has(input[aria-label*="កន្លែងទទួល"]) [data-testid="stWidgetLabel"] p::after,
@@ -780,6 +755,120 @@ def trigger_popup_pdf_report(records, outgoing_count, incoming_count, keyword=""
     )
 
 
+@st.dialog("✏️ កែប្រែព័ត៌មានលិខិត")
+def edit_dialog(record: dict, doc_type: str):
+    rid = str(record.get("id") or record.get("record_id") or record.get("docNumber") or record.get("document_no") or "")
+    doc_no = record.get("docNumber") or record.get("document_no") or record.get("doc_no") or ""
+    doc_date = record.get("docDate") or record.get("date") or record.get("doc_date") or ""
+    subject = record.get("subject") or ""
+    unit = record.get("senderOrReceiver") or record.get("counterparty") or record.get("unit") or ""
+    note = record.get("notes") or record.get("note") or record.get("remarks") or ""
+    status = record.get("status") or "Confirmed"
+
+    with st.form(f"edit_form_{doc_type}_{rid}"):
+        new_doc_no = st.text_input("លេខលិខិត", value=str(doc_no))
+        new_doc_date = st.text_input("កាលបរិច្ឆេទ", value=str(format_date_display(doc_date)))
+        new_subject = st.text_area("កម្មវត្ថុ", value=str(subject), height=80)
+        new_unit = st.text_input("អង្គភាពពាក់ព័ន្ធ", value=str(unit))
+        new_note = st.text_area("កំណត់សម្គាល់", value=str(note), height=70)
+        new_status = st.text_input("ស្ថានភាព", value=str(status))
+
+        if st.form_submit_button("💾 រក្សាទុកការកែប្រែ", type="primary"):
+            api(
+                "updateRecord",
+                username=st.session_state.user,
+                doc_type=doc_type,
+                docType=doc_type,
+                id=rid,
+                record_id=rid,
+                docNumber=new_doc_no.strip(),
+                docDate=new_doc_date.strip(),
+                subject=new_subject.strip(),
+                senderOrReceiver=new_unit.strip(),
+                notes=new_note.strip(),
+                status=new_status.strip(),
+            )
+            st.success("បានកែប្រែដោយជោគជ័យ!")
+            st.rerun()
+
+
+@st.dialog("🗑️ បញ្ជាក់ការលុប")
+def delete_dialog(record: dict, doc_type: str):
+    rid = str(record.get("id") or record.get("record_id") or record.get("docNumber") or record.get("document_no") or "")
+    doc_no = record.get("docNumber") or record.get("document_no") or record.get("doc_no") or rid
+
+    st.warning(f"តើអ្នកពិតជាចង់លុបលិខិតលេខ **{doc_no}** មែនទេ? ការលុបមិនអាចត្រឡប់វិញបានទេ។")
+    col1, col2 = st.columns(2)
+    with col1:
+        if st.button("✅ បាទ/ចាស លុប", type="primary", use_container_width=True):
+            api(
+                "deleteRecord",
+                username=st.session_state.user,
+                doc_type=doc_type,
+                docType=doc_type,
+                id=rid,
+                record_id=rid,
+                docNumber=doc_no,
+            )
+            st.success("បានលុបរួចរាល់!")
+            st.rerun()
+    with col2:
+        if st.button("❌ បោះបង់", use_container_width=True):
+            st.rerun()
+
+
+def render_doc_table(rows, doc_type: str):
+    if isinstance(rows, pd.DataFrame):
+        records = rows.to_dict(orient="records")
+    else:
+        records = list(rows or [])
+
+    if not records:
+        st.info("មិនទាន់មានទិន្នន័យលិខិតក្នុងប្រភេទនេះទេ។")
+        return
+
+    widths = [1.8, 1.3, 1.8, 1.5, 1.5, 1.0, 1.2]
+    headers = [
+        "លេខលិខិត",
+        "កាលបរិច្ឆេទ",
+        "កម្មវត្ថុ",
+        "អង្គភាពពាក់ព័ន្ធ",
+        "កំណត់សម្គាល់",
+        "ស្ថានភាព",
+        "សកម្មភាព",
+    ]
+    cols = st.columns(widths)
+    for col, title in zip(cols, headers):
+        col.markdown(f"**{title}**")
+    st.divider()
+
+    for idx, row in enumerate(records):
+        rid = str(row.get("id") or row.get("record_id") or row.get("docNumber") or row.get("document_no") or idx)
+        doc_no = str(row.get("docNumber") or row.get("document_no") or row.get("doc_no") or "—")
+        doc_date = format_date_display(row.get("docDate") or row.get("date") or row.get("doc_date") or "")
+        subject = str(row.get("subject") or "—")
+        unit = str(row.get("senderOrReceiver") or row.get("counterparty") or row.get("unit") or "—")
+        note = str(row.get("notes") or row.get("note") or row.get("remarks") or "—")
+        status = str(row.get("status") or "—")
+
+        c1, c2, c3, c4, c5, c6, c7 = st.columns(widths)
+        c1.write(doc_no)
+        c2.write(doc_date)
+        c3.write(subject)
+        c4.write(unit)
+        c5.write(note)
+        c6.write(status)
+
+        with c7:
+            btn_edit, btn_del = st.columns(2)
+            with btn_edit:
+                if st.button("✏️", key=f"edit_{doc_type}_{rid}_{idx}", help="កែប្រែ"):
+                    edit_dialog(row, doc_type)
+            with btn_del:
+                if st.button("🗑️", key=f"del_{doc_type}_{rid}_{idx}", help="លុប"):
+                    delete_dialog(row, doc_type)
+
+
 def login():
     st.markdown('<div class="doc-title">ប្រព័ន្ធកត់ត្រាលិខិតចេញ-ចូល</div>', unsafe_allow_html=True)
     st.caption("DOCUMENT REGISTER SYSTEM")
@@ -836,7 +925,6 @@ def staff_page():
     if "draft" not in st.session_state:
         st.session_state.draft = None
 
-    # លំហូរពិនិត្យ / កែប្រែ / បញ្ជាក់ សម្រាប់លិខិតចេញ (Draft)
     if st.session_state.draft:
         d = normalize_draft(st.session_state.draft)
         is_out_draft = normalize_doc_code(d.get("doc_type")) == "OUTGOING"
@@ -1018,30 +1106,6 @@ def staff_page():
                     st.rerun()
 
 
-def _render_records_table(rows):
-    if not rows:
-        st.info("មិនមានទិន្នន័យលិខិតក្នុងប្រភេទនេះទេ។")
-        return
-
-    formatted_rows = []
-    for r in rows:
-        raw_date = r.get("docDate") or r.get("date") or ""
-        formatted_rows.append(
-            {
-                "Sheet": r.get("sheetName") or ("Outgoing" if normalize_doc_code(r.get("docType") or r.get("doc_type")) == "OUTGOING" else "Incoming"),
-                "ប្រភេទលិខិត": to_khmer_doc_type(r.get("docType") or r.get("doc_type")),
-                "លេខលិខិត": r.get("docNumber") or r.get("document_no") or "",
-                "កាលបរិច្ឆេទ": format_date_display(raw_date),
-                "កម្មវត្ថុ": r.get("subject") or "",
-                "អង្គភាពពាក់ព័ន្ធ": r.get("senderOrReceiver") or r.get("counterparty") or "",
-                "កំណត់សម្គាល់": r.get("notes") or "",
-                "អ្នកបញ្ចូល": r.get("createdBy") or r.get("created_by") or "",
-                "ស្ថានភាព": r.get("status") or "",
-            }
-        )
-    st.dataframe(formatted_rows, use_container_width=True, hide_index=True)
-
-
 def admin_page():
     st.markdown('<div class="doc-title">ផ្ទាំងគ្រប់គ្រង Admin</div>', unsafe_allow_html=True)
     t1, t2, t3 = st.tabs(["ការកំណត់លេខ", "បញ្ជីលិខិតផ្លូវការ (ចេញ / ចូល)", "សំណើកែតម្រូវ"])
@@ -1139,91 +1203,56 @@ def admin_page():
                 incoming_count=len(incoming_rows),
                 keyword=keyword.strip(),
             )
-import pandas as pd
-import streamlit as st
+
+        sub_out, sub_in = st.tabs(
+            [
+                f"📤 លិខិតចេញ ({len(outgoing_rows)})",
+                f"📥 លិខិតចូល ({len(incoming_rows)})",
+            ]
+        )
+
+        with sub_out:
+            render_doc_table(outgoing_rows, doc_type="outgoing")
+
+        with sub_in:
+            render_doc_table(incoming_rows, doc_type="incoming")
+
+    with t3:
+        corr_res = api("listCorrections")
+        items = corr_res.get("corrections") or corr_res.get("data") or []
+        pending = [x for x in items if str(x.get("status", "")).lower() == "pending"]
+        if not pending:
+            st.info("មិនមានសំណើកំពុងរង់ចាំ។")
+        for x in pending:
+            cid = str(x.get("correction_id") or x.get("requestId") or "")
+            with st.expander(f'{x.get("document_no") or x.get("docNumber") or "—"} — {x.get("requested_by") or x.get("requestedBy") or "—"}'):
+                st.write("ចំណុចត្រូវកែ៖", x.get("field") or "—")
+                st.write("តម្លៃថ្មី៖", x.get("requested_value") or x.get("proposedChanges") or "—")
+                st.write("មូលហេតុ៖", x.get("reason") or "—")
+                with st.form("corr_" + cid):
+                    replacement = st.text_input("តម្លៃដែល Admin អនុម័ត", x.get("requested_value") or x.get("proposedChanges") or "")
+                    decision = st.radio("លទ្ធផល", ["Approved", "Rejected"], horizontal=True)
+                    if st.form_submit_button("ដោះស្រាយ", type="primary"):
+                        api(
+                            "resolveCorrection",
+                            correction_id=cid,
+                            username=st.session_state.user,
+                            decision=decision,
+                            replacement=replacement,
+                        )
+                        st.rerun()
 
 
-@st.dialog("✏️ កែប្រែព័ត៌មានលិខិត")
-def edit_dialog(record: dict, doc_type: str):
-    rid = str(record.get("id") or record.get("record_id") or record.get("doc_no") or "")
-    doc_no = record.get("doc_no") or record.get("document_no") or ""
-    doc_date = record.get("doc_date") or record.get("date") or ""
-    subject = record.get("subject") or ""
-    unit = record.get("unit") or record.get("department") or ""
-    note = record.get("note") or record.get("remarks") or ""
-
-    with st.form(f"edit_form_{doc_type}_{rid}"):
-        new_doc_no = st.text_input("លេខលិខិត", value=str(doc_no))
-        new_doc_date = st.text_input("កាលបរិច្ឆេទ", value=str(doc_date))
-        new_subject = st.text_input("កម្មវត្ថុ", value=str(subject))
-        new_unit = st.text_input("អង្គភាពពាក់ព័ន្ធ", value=str(unit))
-        new_note = st.text_area("កំណត់សម្គាល់", value=str(note))
-
-        if st.form_submit_button("💾 រក្សាទុកការកែប្រែ", type="primary"):
-            # TODO: ភ្ជាប់ API ទៅ Apps Script (ឧ. action="updateRecord")
-            # api("updateRecord", doc_type=doc_type, id=rid, doc_no=new_doc_no, ...)
-            st.success("បានកែប្រែដោយជោគជ័យ!")
+if "user" not in st.session_state:
+    login()
+else:
+    with st.sidebar:
+        st.markdown("## 📘 ប្រព័ន្ធលិខិត")
+        st.write("អ្នកប្រើ៖ " + st.session_state.user)
+        st.write("តួនាទី៖ " + ("Admin" if st.session_state.role == "admin" else "Staff"))
+        st.divider()
+        if st.button("ចាកចេញ", use_container_width=True):
+            for k in ["user", "role", "draft", "editing", "last_confirmed", "trigger_pdf_once"]:
+                st.session_state.pop(k, None)
             st.rerun()
-
-
-@st.dialog("🗑️ បញ្ជាក់ការលុប")
-def delete_dialog(record: dict, doc_type: str):
-    rid = str(record.get("id") or record.get("record_id") or record.get("doc_no") or "")
-    doc_no = record.get("doc_no") or record.get("document_no") or rid
-
-    st.warning(f"តើអ្នកពិតជាចង់លុបលិខិតលេខ **{doc_no}** មែនទេ? ការលុបមិនអាចត្រឡប់វិញបានទេ។")
-    col1, col2 = st.columns(2)
-    with col1:
-        if st.button("✅ បាទ/ចាស លុប", type="primary", use_container_width=True):
-            # TODO: ភ្ជាប់ API ទៅ Apps Script (ឧ. action="deleteRecord")
-            # api("deleteRecord", doc_type=doc_type, id=rid)
-            st.success("បានលុបរួចរាល់!")
-            st.rerun()
-    with col2:
-        if st.button("❌ បោះបង់", use_container_width=True):
-            st.rerun()
-
-
-def render_doc_table(rows, doc_type: str):
-    if isinstance(rows, pd.DataFrame):
-        records = rows.to_dict(orient="records")
-    else:
-        records = list(rows or [])
-
-    if not records:
-        st.info("មិនទាន់មានទិន្នន័យទេ។")
-        return
-
-    widths = [1.8, 1.3, 1.8, 1.5, 1.5, 1.0, 1.3]
-    headers = [
-        "លេខលិខិត",
-        "កាលបរិច្ឆេទ",
-        "កម្មវត្ថុ",
-        "អង្គភាពពាក់ព័ន្ធ",
-        "កំណត់សម្គាល់",
-        "ស្ថានភាព",
-        "សកម្មភាព",
-    ]
-    cols = st.columns(widths)
-    for col, title in zip(cols, headers):
-        col.markdown(f"**{title}**")
-    st.divider()
-
-    for idx, row in enumerate(records):
-        rid = str(row.get("id") or row.get("record_id") or idx)
-        c1, c2, c3, c4, c5, c6, c7 = st.columns(widths)
-        c1.write(str(row.get("doc_no") or row.get("document_no") or ""))
-        c2.write(str(row.get("doc_date") or row.get("date") or ""))
-        c3.write(str(row.get("subject") or ""))
-        c4.write(str(row.get("unit") or row.get("department") or ""))
-        c5.write(str(row.get("note") or row.get("remarks") or ""))
-        c6.write(str(row.get("status") or ""))
-
-        with c7:
-            btn_edit, btn_del = st.columns(2)
-            with btn_edit:
-                if st.button("✏️", key=f"edit_{doc_type}_{rid}_{idx}", help="កែប្រែ"):
-                    edit_dialog(row, doc_type)
-            with btn_del:
-                if st.button("🗑️", key=f"del_{doc_type}_{rid}_{idx}", help="លុប"):
-                    delete_dialog(row, doc_type)
+    admin_page() if st.session_state.role == "admin" else staff_page()
