@@ -608,7 +608,6 @@ def build_excel_bytes(records):
         "កម្មវត្ថុ",
         "អង្គភាពពាក់ព័ន្ធ",
         "អ្នកបញ្ចូល",
-        "ស្ថានភាព",
     ]
     ws.append(headers)
 
@@ -648,7 +647,7 @@ def build_word_bytes(records, outgoing_count, incoming_count, keyword=""):
         summary_text += f" | ពាក្យស្វែងរក៖ {keyword}"
     doc.add_paragraph(summary_text)
 
-    headers = ["ល.រ", "ប្រភេទ", "លេខលិខិត", "កាលបរិច្ឆេទ", "កម្មវត្ថុ", "អង្គភាពពាក់ព័ន្ធ", "ស្ថានភាព"]
+    headers = ["ល.រ", "ប្រភេទ", "លេខលិខិត", "កាលបរិច្ឆេទ", "កម្មវត្ថុ", "អង្គភាពពាក់ព័ន្ធ"]
     table = doc.add_table(rows=1, cols=len(headers))
     table.style = "Table Grid"
 
@@ -721,7 +720,7 @@ def trigger_popup_pdf_report(records, outgoing_count, incoming_count, keyword=""
   <table>
     <thead>
       <tr>
-        <th>ល.រ</th><th>ប្រភេទ</th><th>លេខលិខិត</th><th>កាលបរិច្ឆេទ</th><th>កម្មវត្ថុ</th><th>អង្គភាពពាក់ព័ន្ធ</th><th>អ្នកបញ្ចូល</th><th>ស្ថានភាព</th>
+        <th>ល.រ</th><th>ប្រភេទ</th><th>លេខលិខិត</th><th>កាលបរិច្ឆេទ</th><th>កម្មវត្ថុ</th><th>អង្គភាពពាក់ព័ន្ធ</th><th>អ្នកបញ្ចូល</th>
       </tr>
     </thead>
     <tbody>{tbody_content}</tbody>
@@ -771,7 +770,6 @@ def edit_dialog(record: dict, doc_type: str):
         new_subject = st.text_area("កម្មវត្ថុ", value=str(subject), height=80)
         new_unit = st.text_input("អង្គភាពពាក់ព័ន្ធ", value=str(unit))
         new_note = st.text_area("កំណត់សម្គាល់", value=str(note), height=70)
-        new_status = st.text_input("ស្ថានភាព", value=str(status))
 
         if st.form_submit_button("💾 រក្សាទុកការកែប្រែ", type="primary"):
             api(
@@ -827,14 +825,13 @@ def render_doc_table(rows, doc_type: str):
         st.info("មិនទាន់មានទិន្នន័យលិខិតក្នុងប្រភេទនេះទេ។")
         return
 
-    widths = [1.8, 1.3, 1.8, 1.5, 1.5, 1.0, 1.2]
+    widths = [1.8, 1.3, 1.8, 1.5, 1.5,1.2]
     headers = [
         "លេខលិខិត",
         "កាលបរិច្ឆេទ",
         "កម្មវត្ថុ",
         "អង្គភាពពាក់ព័ន្ធ",
         "កំណត់សម្គាល់",
-        "ស្ថានភាព",
         "សកម្មភាព",
     ]
     cols = st.columns(widths)
