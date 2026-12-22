@@ -2,6 +2,7 @@ from datetime import date, datetime
 import hashlib
 import hmac
 import io
+import re
 import pandas as pd
 import requests
 import streamlit as st
@@ -23,6 +24,13 @@ KH_DIGITS = str.maketrans("0123456789", "០១២៣៤៥៦៧៨៩")
 
 def to_khmer_digits(text):
     return str(text or "").translate(KH_DIGITS)
+
+
+def clean_doc_number(doc_no):
+    s = str(doc_no or "").strip()
+    s = re.sub(r"^(លេខចេញ|លេខចូល|ល\.ច|ល\.ទ)\s*", "", s)
+    s = s.replace(" (ព្រាង)", "").strip()
+    return s or "—"
 
 
 def _auth_secret_key() -> bytes:
@@ -76,7 +84,6 @@ def _parse_date_safe(val):
     s = str(val).strip()
     if not s or s == "—":
         return None
-
     if "(" in s:
         s = s.split("(", 1)[0].strip()
 
@@ -124,7 +131,6 @@ st.markdown(
     --navy-dark: #0f3559;
     --navy-main: #123f6b;
     --navy-light: #1e609e;
-    --gold-accent: #ffd700;
     --surface-bg: #f4f7fb;
     --soft-blue-bg: #eef5fc;
     --soft-blue-border: #c5dcf5;
@@ -413,7 +419,8 @@ def normalize_draft(raw):
         return {}
     d = dict(raw)
     d["draft_id"] = d.get("draft_id") or d.get("draftId") or ""
-    d["document_no"] = d.get("document_no") or d.get("docNumber") or ""
+    raw_no = d.get("document_no") or d.get("docNumber") or ""
+    d["document_no"] = clean_doc_number(raw_no)
     raw_date = d.get("date") or d.get("docDate") or ""
     d["date"] = format_date_display(raw_date)
     d["doc_type"] = to_khmer_doc_type(d.get("doc_type") or d.get("docType") or "")
@@ -467,11 +474,12 @@ def build_excel_bytes(records):
 
     for idx, r in enumerate(records, start=1):
         raw_date = r.get("docDate") or r.get("date") or ""
+        raw_no = r.get("docNumber") or r.get("document_no") or ""
         ws.append([
             idx,
             r.get("sheetName") or ("Outgoing" if normalize_doc_code(r.get("docType") or r.get("doc_type")) == "OUTGOING" else "Incoming"),
             to_khmer_doc_type(r.get("docType") or r.get("doc_type")) or "—",
-            r.get("docNumber") or r.get("document_no") or "—",
+            clean_doc_number(raw_no),
             format_date_display(raw_date),
             str(r.get("subject") or "—"),
             str(r.get("senderOrReceiver") or r.get("counterparty") or "—"),
@@ -511,7 +519,7 @@ def build_word_bytes(records, outgoing_count, incoming_count, keyword=""):
         row_cells = table.add_row().cells
         row_cells[0].text = to_khmer_digits(idx)
         row_cells[1].text = to_khmer_doc_type(r.get("docType") or r.get("doc_type")) or "—"
-        row_cells[2].text = str(r.get("docNumber") or r.get("document_no") or "—")
+        row_cells[2].text = clean_doc_number(r.get("docNumber") or r.get("document_no") or "")
         row_cells[3].text = format_date_display(r.get("docDate") or r.get("date") or "")
         row_cells[4].text = str(r.get("subject") or "—")
         row_cells[5].text = str(r.get("senderOrReceiver") or r.get("counterparty") or "—")
@@ -530,7 +538,7 @@ def trigger_popup_pdf_report(records, outgoing_count, incoming_count, keyword=""
     rows_html = []
     for idx, r in enumerate(records, start=1):
         raw_date = r.get("docDate") or r.get("date") or ""
-        doc_no = str(r.get("docNumber") or r.get("document_no") or "—").replace("<", "&lt;")
+        doc_no = clean_doc_number(r.get("docNumber") or r.get("document_no") or "").replace("<", "&lt;")
         doc_t = str(to_khmer_doc_type(r.get("docType") or r.get("doc_type")) or "—").replace("<", "&lt;")
         d_str = str(format_date_display(raw_date)).replace("<", "&lt;")
         subj = str(r.get("subject") or "—").replace("<", "&lt;")
@@ -608,7 +616,7 @@ def trigger_popup_pdf_report(records, outgoing_count, incoming_count, keyword=""
 @st.dialog("✏️ កែប្រែព័ត៌មានលិខិត")
 def edit_dialog(record: dict, doc_type: str):
     rid = str(record.get("id") or record.get("record_id") or record.get("docNumber") or record.get("document_no") or "")
-    doc_no = record.get("docNumber") or record.get("document_no") or record.get("doc_no") or ""
+    doc_no = clean_doc_number(record.get("docNumber") or record.get("document_no") or record.get("doc_no") or "")
     doc_date = record.get("docDate") or record.get("date") or record.get("doc_date") or ""
     subject = record.get("subject") or ""
     unit = record.get("senderOrReceiver") or record.get("counterparty") or record.get("unit") or ""
@@ -631,7 +639,7 @@ def edit_dialog(record: dict, doc_type: str):
                 docType=doc_type,
                 id=rid,
                 record_id=rid,
-                docNumber=new_doc_no.strip(),
+                docNumber=clean_doc_number(new_doc_no),
                 docDate=new_doc_date.strip(),
                 subject=new_subject.strip(),
                 senderOrReceiver=new_unit.strip(),
@@ -645,7 +653,7 @@ def edit_dialog(record: dict, doc_type: str):
 @st.dialog("🗑️ បញ្ជាក់ការលុប")
 def delete_dialog(record: dict, doc_type: str):
     rid = str(record.get("id") or record.get("record_id") or record.get("docNumber") or record.get("document_no") or "")
-    doc_no = record.get("docNumber") or record.get("document_no") or record.get("doc_no") or rid
+    doc_no = clean_doc_number(record.get("docNumber") or record.get("document_no") or record.get("doc_no") or rid)
 
     st.warning(f"តើអ្នកពិតជាចង់លុបលិខិតលេខ **{doc_no}** មែនទេ? ការលុបមិនអាចត្រឡប់វិញបានទេ។")
     col1, col2 = st.columns(2)
@@ -682,7 +690,7 @@ def render_doc_table(rows, doc_type: str):
 
     for idx, row in enumerate(records):
         rid = str(row.get("id") or row.get("record_id") or row.get("docNumber") or row.get("document_no") or idx)
-        doc_no = str(row.get("docNumber") or row.get("document_no") or row.get("doc_no") or "—")
+        doc_no = clean_doc_number(row.get("docNumber") or row.get("document_no") or row.get("doc_no") or "")
         doc_date = format_date_display(row.get("docDate") or row.get("date") or row.get("doc_date") or "")
         subject = str(row.get("subject") or "—")
         unit = str(row.get("senderOrReceiver") or row.get("counterparty") or row.get("unit") or "—")
@@ -772,7 +780,7 @@ def staff_page():
                 rec = res.get("record") or res.get("data") or {}
                 if not isinstance(rec, dict):
                     rec = {}
-                rec.setdefault("document_no", rec.get("docNumber") or d.get("document_no", ""))
+                rec["document_no"] = clean_doc_number(rec.get("docNumber") or rec.get("document_no") or d.get("document_no", ""))
                 rec.setdefault("date", format_date_display(rec.get("docDate") or d.get("date", "")))
                 rec.setdefault("doc_type", d.get("doc_type", ""))
                 rec.setdefault("subject", d.get("subject", ""))
@@ -819,7 +827,7 @@ def staff_page():
     if st.session_state.get("last_confirmed"):
         r = st.session_state.pop("last_confirmed")
         sheet_label = r.get("target_sheet") or ("Outgoing" if normalize_doc_code(r.get("doc_type")) == "OUTGOING" else "Incoming")
-        st.success(f"បានចុះបញ្ជីលេខផ្លូវការ៖ {r['document_no']} (រក្សាទុកក្នុង Sheet: {sheet_label})")
+        st.success(f"បានចុះបញ្ជីលេខផ្លូវការ៖ {clean_doc_number(r['document_no'])} (រក្សាទុកក្នុង Sheet: {sheet_label})")
         with st.container(border=True):
             show_record(r)
 
@@ -884,7 +892,7 @@ def staff_page():
                     rec = res_conf.get("record") or res_conf.get("data") or {}
                     if not isinstance(rec, dict):
                         rec = {}
-                    rec.setdefault("document_no", rec.get("docNumber") or d_created.get("document_no", ""))
+                    rec["document_no"] = clean_doc_number(rec.get("docNumber") or rec.get("document_no") or d_created.get("document_no", ""))
                     rec.setdefault("date", format_date_display(rec.get("docDate") or d_created.get("date", "")))
                     rec.setdefault("doc_type", "លិខិតចូល")
                     rec.setdefault("subject", subject.strip())
@@ -992,7 +1000,7 @@ def admin_page():
             st.info("មិនមានសំណើកំពុងរង់ចាំ។")
         for x in pending:
             cid = str(x.get("correction_id") or x.get("requestId") or "")
-            with st.expander(f'{x.get("document_no") or x.get("docNumber") or "—"} — {x.get("requested_by") or x.get("requestedBy") or "—"}'):
+            with st.expander(f'{clean_doc_number(x.get("document_no") or x.get("docNumber") or "")} — {x.get("requested_by") or x.get("requestedBy") or "—"}'):
                 st.write("ចំណុចត្រូវកែ៖", x.get("field") or "—")
                 st.write("តម្លៃថ្មី៖", x.get("requested_value") or x.get("proposedChanges") or "—")
                 st.write("មូលហេតុ៖", x.get("reason") or "—")
