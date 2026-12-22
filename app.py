@@ -128,19 +128,21 @@ st.markdown(
 :root {
     --font-khmer: "Kantumruy Pro", "Khmer OS Battambang", "Khmer OS Siemreap", sans-serif;
     --font-title: "Moul", "Kantumruy Pro", "Khmer OS Battambang", serif;
-    --navy-dark: #0f3559;
+    --navy-dark: #0b2946;
     --navy-main: #123f6b;
-    --navy-light: #1e609e;
-    --surface-bg: #f4f7fb;
-    --soft-blue-bg: #eef5fc;
-    --soft-blue-border: #c5dcf5;
+    --navy-light: #1d63a5;
+    --gold: #f59e0b;
+    --surface-bg: #f1f5f9;
+    --card-bg: #ffffff;
+    --soft-blue-bg: #eff6ff;
+    --soft-blue-border: #bfdbfe;
     --text-main: #0f172a;
-    --text-muted: #475569;
+    --text-muted: #64748b;
     --border-subtle: #e2e8f0;
 }
 
 [data-testid="stAppViewContainer"] {
-    background-color: var(--surface-bg);
+    background: radial-gradient(circle at top right, #e0f2fe 0%, var(--surface-bg) 45%);
 }
 
 [data-testid="stAppViewContainer"] .main,
@@ -162,8 +164,6 @@ input, textarea, select {
     font-family: "Material Symbols Rounded", "Material Icons" !important;
     font-weight: normal !important;
     font-style: normal !important;
-    letter-spacing: normal !important;
-    text-transform: none !important;
 }
 
 [data-testid="stSidebarCollapsedControl"] button > *,
@@ -174,138 +174,239 @@ input, textarea, select {
 [data-testid="stSidebarCollapsedControl"] button,
 [data-testid="collapsedControl"] button {
     position: relative !important;
-    width: 38px !important;
-    height: 38px !important;
-    min-width: 38px !important;
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
     border-radius: 8px !important;
-    background-color: #eef5fc !important;
-    border: 1px solid #c5dcf5 !important;
+    background-color: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
     padding: 0 !important;
-    box-shadow: 0 2px 6px rgba(15, 53, 89, 0.08) !important;
+    box-shadow: 0 2px 6px rgba(11, 41, 70, 0.08) !important;
 }
 
 [data-testid="stSidebarCollapsedControl"] button::after,
 [data-testid="collapsedControl"] button::after {
     content: "☰" !important;
     font-family: var(--font-khmer), sans-serif !important;
-    font-size: 19px !important;
+    font-size: 18px !important;
     font-weight: 700 !important;
-    line-height: 1 !important;
-    color: #0f3559 !important;
-    display: inline-block !important;
+    color: var(--navy-dark) !important;
 }
 
 .block-container,
 [data-testid="stAppViewContainer"] .main .block-container,
 section.main > div.block-container {
-    padding-top: 3.5rem !important;
-    padding-bottom: 1.2rem !important;
-    max-width: 1120px !important;
+    padding-top: 2.3rem !important;
+    padding-bottom: 1.5rem !important;
+    max-width: 1180px !important;
 }
 
+/* Sidebar */
 [data-testid="stSidebar"] {
     background: linear-gradient(180deg, var(--navy-dark) 0%, var(--navy-main) 100%) !important;
-    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
 }
 [data-testid="stSidebar"] .block-container {
     padding-top: 1.1rem !important;
     padding-bottom: 1rem !important;
-    padding-left: 1.05rem !important;
-    padding-right: 1.05rem !important;
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
 }
 [data-testid="stSidebar"] [data-testid="stMarkdownContainer"],
 [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] *,
 [data-testid="stSidebar"] [data-testid="stHeading"],
 [data-testid="stSidebar"] [data-testid="stHeading"] * {
-    color: #ffffff !important;
-    font-family: var(--font-khmer) !important;
-    line-height: 1.65 !important;
+    color: #f8fafc !important;
+    line-height: 1.6 !important;
 }
 [data-testid="stSidebar"] hr {
     border-color: rgba(255, 255, 255, 0.16) !important;
-    margin: 0.65rem 0 !important;
+    margin: 0.6rem 0 !important;
 }
 [data-testid="stSidebar"] .stButton > button {
     background-color: #ffffff !important;
-    color: #0f3559 !important;
-    border: 1px solid #cbd5e1 !important;
-    font-weight: 600 !important;
+    color: var(--navy-dark) !important;
+    border: none !important;
+    border-radius: 8px !important;
+    font-weight: 700 !important;
+    min-height: 36px !important;
+    padding: 4px 10px !important;
 }
 [data-testid="stSidebar"] .stButton > button:hover {
-    background-color: #e0f2fe !important;
-    color: #0c2d48 !important;
+    background-color: #fef3c7 !important;
+    color: var(--navy-dark) !important;
 }
 [data-testid="stSidebar"] .stButton > button p,
 [data-testid="stSidebar"] .stButton > button span {
-    color: #0f3559 !important;
-    font-weight: 600 !important;
+    color: var(--navy-dark) !important;
+    font-weight: 700 !important;
 }
 
+/* Header Banner */
 .doc-title {
-    background: linear-gradient(95deg, var(--navy-dark) 0%, var(--navy-main) 55%, var(--navy-light) 100%);
+    position: relative;
+    background: linear-gradient(105deg, var(--navy-dark) 0%, var(--navy-main) 58%, var(--navy-light) 100%);
     color: #ffffff !important;
     font-family: var(--font-title) !important;
-    padding: 15px 22px !important;
-    border-radius: 10px !important;
-    font-size: 18px !important;
+    padding: 14px 22px 14px 26px !important;
+    border-radius: 12px !important;
+    border-left: 6px solid var(--gold) !important;
+    font-size: 17.5px !important;
     font-weight: 400 !important;
-    line-height: 1.9 !important;
-    margin-top: 0.25rem !important;
-    margin-bottom: 0.85rem !important;
-    box-shadow: 0 3px 10px rgba(15, 53, 89, 0.14);
+    line-height: 1.85 !important;
+    margin-bottom: 0.9rem !important;
+    box-shadow: 0 6px 18px rgba(11, 41, 70, 0.16);
 }
 
+/* Draft Number Box */
 .number-box {
-    background: linear-gradient(180deg, #f4f9ff 0%, var(--soft-blue-bg) 100%);
+    background: linear-gradient(180deg, #ffffff 0%, var(--soft-blue-bg) 100%);
     border: 1px solid var(--soft-blue-border);
-    padding: 12px 16px;
-    border-radius: 10px;
+    padding: 14px 18px;
+    border-radius: 12px;
     text-align: center;
-    margin-top: 0.2rem;
-    margin-bottom: 0.7rem;
-    color: var(--navy-dark);
+    margin-bottom: 0.8rem;
+    box-shadow: 0 3px 10px rgba(18, 63, 107, 0.06);
 }
 .number-box .num-caption {
-    font-size: 13.5px;
+    font-size: 13px;
     font-weight: 600;
     color: var(--text-muted);
 }
 .number-box h2 {
-    color: var(--navy-light) !important;
-    margin: 3px 0 !important;
-    font-size: 22px !important;
+    color: var(--navy-dark) !important;
+    margin: 4px 0 !important;
+    font-size: 23px !important;
     font-weight: 700 !important;
 }
 .number-box .num-meta {
-    font-size: 13.5px;
+    font-size: 13px;
     color: var(--navy-main);
+    font-weight: 600;
 }
 
+/* Badges */
 .doc-badge {
     display: inline-block;
-    padding: 2px 9px;
+    padding: 2px 10px;
     border-radius: 999px;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 700;
+    white-space: nowrap;
 }
 .badge-out {
     background-color: #dbeafe;
-    color: #1d4ed8;
-    border: 1px solid #bfdbfe;
+    color: #1e40af;
+    border: 1px solid #93c5fd;
 }
 .badge-in {
     background-color: #ccfbf1;
-    color: #0f766e;
-    border: 1px solid #99f6e4;
+    color: #115e59;
+    border: 1px solid #5eead4;
 }
 
+.status-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.status-confirmed {
+    background-color: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+}
+.status-draft {
+    background-color: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+}
+.status-other {
+    background-color: #f1f5f9;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+}
+
+.doc-no-pill {
+    display: inline-block;
+    background: #eff6ff;
+    color: #0f3559;
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* Metrics */
+[data-testid="stMetric"] {
+    background: var(--card-bg) !important;
+    border: 1px solid var(--border-subtle) !important;
+    border-top: 3px solid var(--navy-light) !important;
+    border-radius: 10px !important;
+    padding: 10px 14px !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+}
+[data-testid="stMetricLabel"] p {
+    font-size: 12.5px !important;
+    color: var(--text-muted) !important;
+    font-weight: 600 !important;
+}
+[data-testid="stMetricValue"] {
+    font-size: 24px !important;
+    color: var(--navy-dark) !important;
+    font-weight: 700 !important;
+    line-height: 1.25 !important;
+}
+
+/* Compact Table Rows */
+.tbl-head {
+    background: #e2e8f0;
+    border-radius: 8px;
+    padding: 7px 6px;
+    margin-bottom: 4px;
+}
+[data-testid="stHorizontalBlock"] [data-testid="column"] {
+    padding-left: 0.22rem !important;
+    padding-right: 0.22rem !important;
+}
+.tbl-cell {
+    font-size: 13px;
+    color: var(--text-main);
+    padding: 6px 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.45;
+}
+.tbl-head-cell {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--navy-dark);
+    padding: 2px 4px;
+    white-space: nowrap;
+}
+
+/* Action buttons inside table */
+.tbl-actions .stButton > button {
+    padding: 2px 6px !important;
+    min-height: 30px !important;
+    height: 30px !important;
+    border-radius: 6px !important;
+    font-size: 12.5px !important;
+}
+
+/* Record Grid */
 .rec-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px 20px;
+    gap: 8px 20px;
 }
 .rec-item {
     padding: 4px 0 6px 0;
@@ -316,26 +417,26 @@ section.main > div.block-container {
     border-bottom: none;
 }
 .rec-label {
-    font-size: 12.5px;
+    font-size: 12px;
     color: var(--navy-main);
     font-weight: 700;
 }
 .rec-val {
-    font-size: 14.5px;
+    font-size: 14px;
     color: var(--text-main);
     margin-top: 2px;
     word-break: break-word;
 }
 
 .compact-save-popover [data-testid="stPopover"] > button {
-    width: 40px !important;
-    height: 40px !important;
-    min-width: 40px !important;
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
     padding: 0 !important;
     border-radius: 10px !important;
-    background-color: #eef5fc !important;
-    border: 1px solid #c5dcf5 !important;
-    color: #0f3559 !important;
+    background-color: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    color: var(--navy-dark) !important;
 }
 .compact-save-popover [data-testid="stPopover"] > button [data-testid="stIconMaterial"] {
     display: none !important;
@@ -346,13 +447,8 @@ iframe[title="streamlit_components_v1.components_html"] {
 }
 
 @media (max-width: 768px) {
-    .rec-grid {
-        grid-template-columns: 1fr;
-    }
-    .doc-title {
-        font-size: 16px;
-        padding: 13px 16px !important;
-    }
+    .rec-grid { grid-template-columns: 1fr; }
+    .doc-title { font-size: 15.5px !important; padding: 12px 14px !important; }
 }
 </style>""",
     unsafe_allow_html=True,
@@ -407,11 +503,18 @@ def to_khmer_doc_type(val):
 def doc_badge_html(val):
     code = normalize_doc_code(val)
     label = to_khmer_doc_type(val) or "—"
-    if code == "OUTGOING":
-        return f'<span class="doc-badge badge-out">{label}</span>'
-    if code == "INCOMING":
-        return f'<span class="doc-badge badge-in">{label}</span>'
-    return f'<span class="doc-badge badge-out">{label}</span>'
+    cls = "badge-in" if code == "INCOMING" else "badge-out"
+    return f'<span class="doc-badge {cls}">{label}</span>'
+
+
+def status_pill_html(status_val):
+    s = str(status_val or "—").strip()
+    u = s.upper()
+    if u == "CONFIRMED":
+        return '<span class="status-pill status-confirmed">CONFIRMED</span>'
+    if u == "DRAFT":
+        return '<span class="status-pill status-draft">DRAFT</span>'
+    return f'<span class="status-pill status-other">{s}</span>'
 
 
 def normalize_draft(raw):
@@ -419,10 +522,8 @@ def normalize_draft(raw):
         return {}
     d = dict(raw)
     d["draft_id"] = d.get("draft_id") or d.get("draftId") or ""
-    raw_no = d.get("document_no") or d.get("docNumber") or ""
-    d["document_no"] = clean_doc_number(raw_no)
-    raw_date = d.get("date") or d.get("docDate") or ""
-    d["date"] = format_date_display(raw_date)
+    d["document_no"] = clean_doc_number(d.get("document_no") or d.get("docNumber") or "")
+    d["date"] = format_date_display(d.get("date") or d.get("docDate") or "")
     d["doc_type"] = to_khmer_doc_type(d.get("doc_type") or d.get("docType") or "")
     d["counterparty"] = d.get("counterparty") or d.get("senderOrReceiver") or ""
     d["notes"] = d.get("notes") or ""
@@ -433,29 +534,21 @@ def normalize_draft(raw):
 def show_record(r):
     is_outgoing = normalize_doc_code(r.get("doc_type") or r.get("docType")) == "OUTGOING"
     cp_label = "អ្នកទទួល / អង្គភាពទទួល" if is_outgoing else "អ្នកផ្ញើ / អង្គភាពផ្ញើ"
-
-    if is_outgoing:
-        ordered_items = [
-            ("កម្មវត្ថុ / ខ្លឹមសារលិខិត", r.get("subject", ""), True),
-            (cp_label, r.get("counterparty") or r.get("senderOrReceiver", ""), False),
-            ("ឈ្មោះម្ចាស់លិខិត", r.get("responsible", ""), False),
-            ("កំណត់សម្គាល់", r.get("notes", ""), True),
-        ]
-    else:
-        ordered_items = [
-            (cp_label, r.get("counterparty") or r.get("senderOrReceiver", ""), False),
-            ("ឈ្មោះម្ចាស់លិខិត", r.get("responsible", ""), False),
-            ("កម្មវត្ថុ / ខ្លឹមសារលិខិត", r.get("subject", ""), True),
-            ("កំណត់សម្គាល់", r.get("notes", ""), True),
-        ]
-
-    items_html = []
-    for label, raw_val, is_full in ordered_items:
-        val = str(raw_val or "—").strip() or "—"
-        cls = "rec-item full" if is_full else "rec-item"
-        items_html.append(
-            f'<div class="{cls}"><div class="rec-label">{label}</div><div class="rec-val">{val}</div></div>'
-        )
+    ordered_items = [
+        ("កម្មវត្ថុ / ខ្លឹមសារលិខិត", r.get("subject", ""), True),
+        (cp_label, r.get("counterparty") or r.get("senderOrReceiver", ""), False),
+        ("ឈ្មោះម្ចាស់លិខិត", r.get("responsible", ""), False),
+        ("កំណត់សម្គាល់", r.get("notes", ""), True),
+    ] if is_outgoing else [
+        (cp_label, r.get("counterparty") or r.get("senderOrReceiver", ""), False),
+        ("ឈ្មោះម្ចាស់លិខិត", r.get("responsible", ""), False),
+        ("កម្មវត្ថុ / ខ្លឹមសារលិខិត", r.get("subject", ""), True),
+        ("កំណត់សម្គាល់", r.get("notes", ""), True),
+    ]
+    items_html = [
+        f'<div class="{"rec-item full" if is_full else "rec-item"}"><div class="rec-label">{label}</div><div class="rec-val">{str(raw_val or "—").strip() or "—"}</div></div>'
+        for label, raw_val, is_full in ordered_items
+    ]
     st.markdown(f'<div class="rec-grid">{"".join(items_html)}</div>', unsafe_allow_html=True)
 
 
@@ -465,28 +558,19 @@ def build_excel_bytes(records):
     wb = openpyxl.Workbook()
     ws = wb.active
     ws.title = "បញ្ជីលិខិតចេញ-ចូល"
-
-    headers = [
-        "ល.រ", "Sheet", "ប្រភេទលិខិត", "លេខលិខិត", "កាលបរិច្ឆេទ",
-        "កម្មវត្ថុ", "អង្គភាពពាក់ព័ន្ធ", "អ្នកបញ្ចូល", "ស្ថានភាព",
-    ]
-    ws.append(headers)
-
+    ws.append(["ល.រ", "Sheet", "ប្រភេទលិខិត", "លេខលិខិត", "កាលបរិច្ឆេទ", "កម្មវត្ថុ", "អង្គភាពពាក់ព័ន្ធ", "អ្នកបញ្ចូល", "ស្ថានភាព"])
     for idx, r in enumerate(records, start=1):
-        raw_date = r.get("docDate") or r.get("date") or ""
-        raw_no = r.get("docNumber") or r.get("document_no") or ""
         ws.append([
             idx,
             r.get("sheetName") or ("Outgoing" if normalize_doc_code(r.get("docType") or r.get("doc_type")) == "OUTGOING" else "Incoming"),
             to_khmer_doc_type(r.get("docType") or r.get("doc_type")) or "—",
-            clean_doc_number(raw_no),
-            format_date_display(raw_date),
+            clean_doc_number(r.get("docNumber") or r.get("document_no") or ""),
+            format_date_display(r.get("docDate") or r.get("date") or ""),
             str(r.get("subject") or "—"),
             str(r.get("senderOrReceiver") or r.get("counterparty") or "—"),
             str(r.get("createdBy") or r.get("created_by") or "—"),
             str(r.get("status") or "—"),
         ])
-
     buf = io.BytesIO()
     wb.save(buf)
     buf.seek(0)
@@ -498,33 +582,29 @@ def build_word_bytes(records, outgoing_count, incoming_count, keyword=""):
 
     doc = Document()
     doc.add_heading("របាយការណ៍បញ្ជីលិខិតចេញ-ចូល", level=1)
-
-    summary_text = (
-        f"កាលបរិច្ឆេទរបាយការណ៍៖ {format_date_display(date.today())} | "
+    summary = (
+        f"កាលបរិច្ឆេទ៖ {format_date_display(date.today())} | "
         f"លិខិតចេញ៖ {to_khmer_digits(outgoing_count)} | "
         f"លិខិតចូល៖ {to_khmer_digits(incoming_count)} | "
-        f"សរុបទាំងអស់៖ {to_khmer_digits(len(records))}"
+        f"សរុប៖ {to_khmer_digits(len(records))}"
     )
     if keyword:
-        summary_text += f" | ពាក្យស្វែងរក៖ {keyword}"
-    doc.add_paragraph(summary_text)
-
+        summary += f" | ពាក្យស្វែងរក៖ {keyword}"
+    doc.add_paragraph(summary)
     headers = ["ល.រ", "ប្រភេទ", "លេខលិខិត", "កាលបរិច្ឆេទ", "កម្មវត្ថុ", "អង្គភាពពាក់ព័ន្ធ", "ស្ថានភាព"]
     table = doc.add_table(rows=1, cols=len(headers))
     table.style = "Table Grid"
     for i, h in enumerate(headers):
         table.rows[0].cells[i].text = h
-
     for idx, r in enumerate(records, start=1):
-        row_cells = table.add_row().cells
-        row_cells[0].text = to_khmer_digits(idx)
-        row_cells[1].text = to_khmer_doc_type(r.get("docType") or r.get("doc_type")) or "—"
-        row_cells[2].text = clean_doc_number(r.get("docNumber") or r.get("document_no") or "")
-        row_cells[3].text = format_date_display(r.get("docDate") or r.get("date") or "")
-        row_cells[4].text = str(r.get("subject") or "—")
-        row_cells[5].text = str(r.get("senderOrReceiver") or r.get("counterparty") or "—")
-        row_cells[6].text = str(r.get("status") or "—")
-
+        cells = table.add_row().cells
+        cells[0].text = to_khmer_digits(idx)
+        cells[1].text = to_khmer_doc_type(r.get("docType") or r.get("doc_type")) or "—"
+        cells[2].text = clean_doc_number(r.get("docNumber") or r.get("document_no") or "")
+        cells[3].text = format_date_display(r.get("docDate") or r.get("date") or "")
+        cells[4].text = str(r.get("subject") or "—")
+        cells[5].text = str(r.get("senderOrReceiver") or r.get("counterparty") or "—")
+        cells[6].text = str(r.get("status") or "—")
     buf = io.BytesIO()
     doc.save(buf)
     buf.seek(0)
@@ -534,83 +614,24 @@ def build_word_bytes(records, outgoing_count, incoming_count, keyword=""):
 def trigger_popup_pdf_report(records, outgoing_count, incoming_count, keyword=""):
     today_disp = format_date_display(date.today())
     filter_note = f"ពាក្យស្វែងរក៖ «{keyword}»" if keyword else "បញ្ជីទាំងអស់"
-
     rows_html = []
     for idx, r in enumerate(records, start=1):
-        raw_date = r.get("docDate") or r.get("date") or ""
         doc_no = clean_doc_number(r.get("docNumber") or r.get("document_no") or "").replace("<", "&lt;")
         doc_t = str(to_khmer_doc_type(r.get("docType") or r.get("doc_type")) or "—").replace("<", "&lt;")
-        d_str = str(format_date_display(raw_date)).replace("<", "&lt;")
+        d_str = str(format_date_display(r.get("docDate") or r.get("date") or "")).replace("<", "&lt;")
         subj = str(r.get("subject") or "—").replace("<", "&lt;")
         cp = str(r.get("senderOrReceiver") or r.get("counterparty") or "—").replace("<", "&lt;")
         by = str(r.get("createdBy") or r.get("created_by") or "—").replace("<", "&lt;")
         status = str(r.get("status") or "—").replace("<", "&lt;")
-        rows_html.append(
-            f"<tr><td>{to_khmer_digits(idx)}</td><td>{doc_t}</td><td>{doc_no}</td><td>{d_str}</td><td>{subj}</td><td>{cp}</td><td>{by}</td><td>{status}</td></tr>"
-        )
-
+        rows_html.append(f"<tr><td>{to_khmer_digits(idx)}</td><td>{doc_t}</td><td>{doc_no}</td><td>{d_str}</td><td>{subj}</td><td>{cp}</td><td>{by}</td><td>{status}</td></tr>")
     tbody_content = "".join(rows_html) if rows_html else '<tr><td colspan="8" style="text-align:center;">មិនមានទិន្នន័យ</td></tr>'
-
-    html_doc = f"""<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8">
-<title>របាយការណ៍បញ្ជីលិខិតចេញ-ចូល</title>
-<style>
-  body {{ font-family: "Kantumruy Pro", "Khmer OS Battambang", sans-serif; margin: 24px; color: #0f172a; }}
-  h2 {{ margin: 0 0 6px 0; color: #0f3559; }}
-  .meta {{ font-size: 13px; color: #475569; margin-bottom: 12px; }}
-  .summary {{ display: flex; gap: 20px; background: #eef5fc; border: 1px solid #c5dcf5; padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; font-size: 14px; }}
-  table {{ width: 100%; border-collapse: collapse; font-size: 12.5px; }}
-  th, td {{ border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }}
-  th {{ background: #f1f5f9; font-weight: 700; color: #0f3559; }}
-  @media print {{ .no-print {{ display: none; }} }}
-</style>
-</head>
-<body>
-  <div class="no-print" style="margin-bottom: 12px;">
-    <button onclick="window.print()" style="padding: 8px 14px; background: #123f6b; color: #fff; border: none; border-radius: 6px; cursor: pointer;">🖨️ បោះពុម្ព / រក្សាទុកជា PDF</button>
-  </div>
-  <h2>របាយការណ៍បញ្ជីលិខិតចេញ-ចូល</h2>
-  <div class="meta">កាលបរិច្ឆេទរបាយការណ៍៖ {today_disp} · {filter_note}</div>
-  <div class="summary">
-    <div><strong>លិខិតចេញ៖</strong> {to_khmer_digits(outgoing_count)}</div>
-    <div><strong>លិខិតចូល៖</strong> {to_khmer_digits(incoming_count)}</div>
-    <div><strong>សរុបទាំងអស់៖</strong> {to_khmer_digits(len(records))}</div>
-  </div>
-  <table>
-    <thead>
-      <tr>
-        <th>ល.រ</th><th>ប្រភេទ</th><th>លេខលិខិត</th><th>កាលបរិច្ឆេទ</th><th>កម្មវត្ថុ</th><th>អង្គភាពពាក់ព័ន្ធ</th><th>អ្នកបញ្ចូល</th><th>ស្ថានភាព</th>
-      </tr>
-    </thead>
-    <tbody>{tbody_content}</tbody>
-  </table>
-  <script>
-    window.onload = function() {{ setTimeout(function() {{ window.print(); }}, 200); }};
-  </script>
-</body>
-</html>"""
-
-    escaped_html = (
-        html_doc.replace("\\", "\\\\")
-        .replace("`", "\\`")
-        .replace("</script>", "<\\/script>")
-    )
-    components.html(
-        f"""<script>
-        (function() {{
-            const blob = new Blob([`{escaped_html}`], {{ type: 'text/html;charset=utf-8' }});
-            const url = URL.createObjectURL(blob);
-            const win = window.open(url, '_blank', 'width=960,height=720');
-            if (!win) {{
-                alert('សូមអនុញ្ញាត Pop-up សម្រាប់គេហទំព័រនេះ ដើម្បីបើកផ្ទាំង PDF / Print ដោយឡែក។');
-            }}
-        }})();
-        </script>""",
-        height=1,
-        width=1,
-    )
+    html_doc = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><title>របាយការណ៍</title>
+<style>body{{font-family:"Kantumruy Pro",sans-serif;margin:24px;color:#0f172a;}}h2{{color:#0f3559;}}table{{width:100%;border-collapse:collapse;font-size:12px;}}th,td{{border:1px solid #cbd5e1;padding:6px;}}th{{background:#eff6ff;color:#0f3559;}}@media print{{.no-print{{display:none;}}}}</style></head>
+<body><div class="no-print"><button onclick="window.print()">🖨️ បោះពុម្ព / PDF</button></div><h2>របាយការណ៍បញ្ជីលិខិតចេញ-ចូល</h2><div>{today_disp} · {filter_note} · ចេញ: {outgoing_count} · ចូល: {incoming_count} · សរុប: {len(records)}</div><br>
+<table><thead><tr><th>ល.រ</th><th>ប្រភេទ</th><th>លេខលិខិត</th><th>កាលបរិច្ឆេទ</th><th>កម្មវត្ថុ</th><th>អង្គភាព</th><th>អ្នកបញ្ចូល</th><th>ស្ថានភាព</th></tr></thead><tbody>{tbody_content}</tbody></table>
+<script>window.onload=()=>setTimeout(()=>window.print(),200);</script></body></html>"""
+    escaped_html = html_doc.replace("\\", "\\\\").replace("`", "\\`").replace("</script>", "<\\/script>")
+    components.html(f"""<script>(function(){{const b=new Blob([`{escaped_html}`],{{type:'text/html;charset=utf-8'}});const u=URL.createObjectURL(b);const w=window.open(u,'_blank','width=960,height=720');if(!w)alert('សូមអនុញ្ញាត Pop-up');}})();</script>""", height=1, width=1)
 
 
 @st.dialog("✏️ កែប្រែព័ត៌មានលិខិត")
@@ -621,7 +642,7 @@ def edit_dialog(record: dict, doc_type: str):
     subject = record.get("subject") or ""
     unit = record.get("senderOrReceiver") or record.get("counterparty") or record.get("unit") or ""
     note = record.get("notes") or record.get("note") or record.get("remarks") or ""
-    status = record.get("status") or "Confirmed"
+    status = record.get("status") or "CONFIRMED"
 
     with st.form(f"edit_form_{doc_type}_{rid}"):
         new_doc_no = st.text_input("លេខលិខិត", value=str(doc_no))
@@ -630,22 +651,10 @@ def edit_dialog(record: dict, doc_type: str):
         new_unit = st.text_input("អង្គភាពពាក់ព័ន្ធ", value=str(unit))
         new_note = st.text_area("កំណត់សម្គាល់", value=str(note), height=70)
         new_status = st.text_input("ស្ថានភាព", value=str(status))
-
         if st.form_submit_button("💾 រក្សាទុកការកែប្រែ", type="primary"):
-            api(
-                "updateRecord",
-                username=st.session_state.user,
-                doc_type=doc_type,
-                docType=doc_type,
-                id=rid,
-                record_id=rid,
-                docNumber=clean_doc_number(new_doc_no),
-                docDate=new_doc_date.strip(),
-                subject=new_subject.strip(),
-                senderOrReceiver=new_unit.strip(),
-                notes=new_note.strip(),
-                status=new_status.strip(),
-            )
+            api("updateRecord", username=st.session_state.user, doc_type=doc_type, docType=doc_type, id=rid, record_id=rid,
+                docNumber=clean_doc_number(new_doc_no), docDate=new_doc_date.strip(), subject=new_subject.strip(),
+                senderOrReceiver=new_unit.strip(), notes=new_note.strip(), status=new_status.strip())
             st.success("បានកែប្រែដោយជោគជ័យ!")
             st.rerun()
 
@@ -654,23 +663,14 @@ def edit_dialog(record: dict, doc_type: str):
 def delete_dialog(record: dict, doc_type: str):
     rid = str(record.get("id") or record.get("record_id") or record.get("docNumber") or record.get("document_no") or "")
     doc_no = clean_doc_number(record.get("docNumber") or record.get("document_no") or record.get("doc_no") or rid)
-
-    st.warning(f"តើអ្នកពិតជាចង់លុបលិខិតលេខ **{doc_no}** មែនទេ? ការលុបមិនអាចត្រឡប់វិញបានទេ។")
-    col1, col2 = st.columns(2)
-    with col1:
+    st.warning(f"តើអ្នកពិតជាចង់លុបលិខិតលេខ **{doc_no}** មែនទេ?")
+    c1, c2 = st.columns(2)
+    with c1:
         if st.button("✅ បាទ/ចាស លុប", type="primary", use_container_width=True):
-            api(
-                "deleteRecord",
-                username=st.session_state.user,
-                doc_type=doc_type,
-                docType=doc_type,
-                id=rid,
-                record_id=rid,
-                docNumber=doc_no,
-            )
+            api("deleteRecord", username=st.session_state.user, doc_type=doc_type, docType=doc_type, id=rid, record_id=rid, docNumber=doc_no)
             st.success("បានលុបរួចរាល់!")
             st.rerun()
-    with col2:
+    with c2:
         if st.button("❌ បោះបង់", use_container_width=True):
             st.rerun()
 
@@ -681,12 +681,14 @@ def render_doc_table(rows, doc_type: str):
         st.info("មិនទាន់មានទិន្នន័យលិខិតក្នុងប្រភេទនេះទេ។")
         return
 
-    widths = [1.8, 1.3, 1.8, 1.5, 1.5, 1.0, 1.2]
+    widths = [1.5, 1.35, 2.0, 1.4, 1.35, 1.25, 1.05]
     headers = ["លេខលិខិត", "កាលបរិច្ឆេទ", "កម្មវត្ថុ", "អង្គភាពពាក់ព័ន្ធ", "កំណត់សម្គាល់", "ស្ថានភាព", "សកម្មភាព"]
-    cols = st.columns(widths)
-    for col, title in zip(cols, headers):
-        col.markdown(f"**{title}**")
-    st.divider()
+
+    st.markdown('<div class="tbl-head">', unsafe_allow_html=True)
+    hcols = st.columns(widths)
+    for col, title in zip(hcols, headers):
+        col.markdown(f'<div class="tbl-head-cell">{title}</div>', unsafe_allow_html=True)
+    st.markdown("</div>", unsafe_allow_html=True)
 
     for idx, row in enumerate(records):
         rid = str(row.get("id") or row.get("record_id") or row.get("docNumber") or row.get("document_no") or idx)
@@ -698,27 +700,28 @@ def render_doc_table(rows, doc_type: str):
         status = str(row.get("status") or "—")
 
         c1, c2, c3, c4, c5, c6, c7 = st.columns(widths)
-        c1.write(doc_no)
-        c2.write(doc_date)
-        c3.write(subject)
-        c4.write(unit)
-        c5.write(note)
-        c6.write(status)
+        c1.markdown(f'<div class="tbl-cell"><span class="doc-no-pill">{doc_no}</span></div>', unsafe_allow_html=True)
+        c2.markdown(f'<div class="tbl-cell">{doc_date}</div>', unsafe_allow_html=True)
+        c3.markdown(f'<div class="tbl-cell" title="{subject}">{subject}</div>', unsafe_allow_html=True)
+        c4.markdown(f'<div class="tbl-cell" title="{unit}">{unit}</div>', unsafe_allow_html=True)
+        c5.markdown(f'<div class="tbl-cell" title="{note}">{note}</div>', unsafe_allow_html=True)
+        c6.markdown(f'<div class="tbl-cell">{status_pill_html(status)}</div>', unsafe_allow_html=True)
 
         with c7:
-            btn_edit, btn_del = st.columns(2)
-            with btn_edit:
+            st.markdown('<div class="tbl-actions">', unsafe_allow_html=True)
+            b1, b2 = st.columns(2)
+            with b1:
                 if st.button("✏️", key=f"edit_{doc_type}_{rid}_{idx}", help="កែប្រែ"):
                     edit_dialog(row, doc_type)
-            with btn_del:
+            with b2:
                 if st.button("🗑️", key=f"del_{doc_type}_{rid}_{idx}", help="លុប"):
                     delete_dialog(row, doc_type)
+            st.markdown("</div>", unsafe_allow_html=True)
 
 
 def login():
     st.markdown('<div class="doc-title">ប្រព័ន្ធកត់ត្រាលិខិតចេញ-ចូល</div>', unsafe_allow_html=True)
-    st.caption("DOCUMENT REGISTER SYSTEM")
-    _, mid, _ = st.columns([1, 1.2, 1])
+    _, mid, _ = st.columns([1, 1.15, 1])
     with mid:
         with st.container(border=True):
             st.subheader("ចូលប្រើប្រាស់ប្រព័ន្ធ")
@@ -730,8 +733,7 @@ def login():
                 users = st.secrets.get("users", {})
                 user = users.get(u)
                 if user and user.get("password") == p:
-                    role = str(user.get("role", "staff")).lower()
-                    set_persisted_auth(u, role)
+                    set_persisted_auth(u, str(user.get("role", "staff")).lower())
                     st.rerun()
                 else:
                     st.error("ឈ្មោះអ្នកប្រើប្រាស់ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ។")
@@ -742,13 +744,11 @@ def _render_edit_fields(d, is_outgoing):
     if is_outgoing:
         subject_edit = st.text_area("កម្មវត្ថុ / ខ្លឹមសារលិខិត", d.get("subject", ""), height=80, key="edit_subject")
         counterparty_edit = st.text_input(cp_label, d.get("counterparty", ""), key="edit_counterparty")
-        responsible_edit = st.text_input("ឈ្មោះម្ចាស់លិខិត", d.get("responsible", ""), key="edit_responsible")
-        notes_edit = st.text_input("កំណត់សម្គាល់", d.get("notes", ""), key="edit_notes")
     else:
         counterparty_edit = st.text_input(cp_label, d.get("counterparty", ""), key="edit_counterparty")
         subject_edit = st.text_area("កម្មវត្ថុ / ខ្លឹមសារលិខិត", d.get("subject", ""), height=80, key="edit_subject")
-        responsible_edit = st.text_input("ឈ្មោះម្ចាស់លិខិត", d.get("responsible", ""), key="edit_responsible")
-        notes_edit = st.text_input("កំណត់សម្គាល់", d.get("notes", ""), key="edit_notes")
+    responsible_edit = st.text_input("ឈ្មោះម្ចាស់លិខិត", d.get("responsible", ""), key="edit_responsible")
+    notes_edit = st.text_input("កំណត់សម្គាល់", d.get("notes", ""), key="edit_notes")
     return subject_edit, counterparty_edit, responsible_edit, notes_edit
 
 
@@ -810,15 +810,8 @@ def staff_page():
                 st.markdown("**កែប្រែព័ត៌មានសេចក្តីព្រាង**")
                 subject_edit, counterparty_edit, responsible_edit, notes_edit = _render_edit_fields(d, is_out_draft)
                 if st.button("រក្សាទុកការកែប្រែ និងពិនិត្យម្ដងទៀត", type="primary", key="save_edit_btn"):
-                    res = api(
-                        "updateDraft",
-                        draft_id=d["draft_id"],
-                        username=st.session_state.user,
-                        subject=subject_edit,
-                        counterparty=counterparty_edit,
-                        responsible=responsible_edit,
-                        notes=notes_edit,
-                    )
+                    res = api("updateDraft", draft_id=d["draft_id"], username=st.session_state.user,
+                        subject=subject_edit, counterparty=counterparty_edit, responsible=responsible_edit, notes=notes_edit)
                     st.session_state.draft = normalize_draft(res.get("draft") or res.get("data") or {})
                     st.session_state.editing = False
                     st.rerun()
@@ -827,30 +820,25 @@ def staff_page():
     if st.session_state.get("last_confirmed"):
         r = st.session_state.pop("last_confirmed")
         sheet_label = r.get("target_sheet") or ("Outgoing" if normalize_doc_code(r.get("doc_type")) == "OUTGOING" else "Incoming")
-        st.success(f"បានចុះបញ្ជីលេខផ្លូវការ៖ {clean_doc_number(r['document_no'])} (រក្សាទុកក្នុង Sheet: {sheet_label})")
+        st.success(f"បានចុះបញ្ជីលេខផ្លូវការ៖ {clean_doc_number(r['document_no'])} (Sheet: {sheet_label})")
         with st.container(border=True):
             show_record(r)
 
     with st.container(border=True):
         doc_type = st.radio("ជ្រើសរើសប្រភេទលិខិត", ["លិខិតចេញ", "លិខិតចូល"], horizontal=True, key="new_doc_type")
         is_outgoing = doc_type == "លិខិតចេញ"
-
         if is_outgoing:
-            subject = st.text_area("កម្មវត្ថុ / ខ្លឹមសារលិខិត", height=80, placeholder="ឧ. លិខិតអញ្ជើញ..., សំណើ..., របាយការណ៍ស្តីពី...", key="new_subject")
+            subject = st.text_area("កម្មវត្ថុ / ខ្លឹមសារលិខិត", height=80, placeholder="ឧ. លិខិតអញ្ជើញ..., សំណើ...", key="new_subject")
             counterparty = st.text_input("កន្លែងទទួល", placeholder="ឧ. ក្រសួង / មន្ទីរ / អង្គភាពទទួល...", key="new_counterparty")
         else:
-            counterparty = st.text_input("អង្គភាពផ្ញើ", placeholder="ឧ. ក្រសួង / មន្ទីរ / អង្គភាព..., ដែលផ្ញើលិខិតមក", key="new_counterparty")
-            subject = st.text_area("កម្មវត្ថុ / ខ្លឹមសារលិខិត", height=80, placeholder="ឧ. លិខិតអញ្ជើញ..., សំណើ..., របាយការណ៍ស្តីពី...", key="new_subject")
-
+            counterparty = st.text_input("អង្គភាពផ្ញើ", placeholder="ឧ. ក្រសួង / មន្ទីរ / អង្គភាព...", key="new_counterparty")
+            subject = st.text_area("កម្មវត្ថុ / ខ្លឹមសារលិខិត", height=80, placeholder="ឧ. លិខិតអញ្ជើញ..., សំណើ...", key="new_subject")
         c1, c2 = st.columns([1, 1.3])
         with c1:
-            responsible = st.text_input("ឈ្មោះម្ចាស់លិខិត", placeholder="ឈ្មោះអ្នកចុះហត្ថលេខាលើលិខិត", key="new_responsible")
+            responsible = st.text_input("ឈ្មោះម្ចាស់លិខិត", placeholder="ឈ្មោះអ្នកចុះហត្ថលេខា", key="new_responsible")
         with c2:
             notes = st.text_input("កំណត់សម្គាល់", placeholder="ឧ. ជាចំនួន..., / ភ្ជាប់ឧបសម្ព័ន្ធ...", key="new_notes")
-
-        btn_label = "ស្នើលេខចេញ" if is_outgoing else "ចុះបញ្ជីលិខិតចូល"
-        submit = st.button(btn_label, type="primary", use_container_width=True, key="new_submit_btn")
-
+        submit = st.button("ស្នើលេខចេញ" if is_outgoing else "ចុះបញ្ជីលិខិតចូល", type="primary", use_container_width=True, key="new_submit_btn")
         if submit:
             cp_label = "កន្លែងទទួល" if is_outgoing else "អង្គភាពផ្ញើ"
             missing = [n for n, v in [(cp_label, counterparty), ("ឈ្មោះម្ចាស់លិខិត", responsible), ("កម្មវត្ថុ / ខ្លឹមសារលិខិត", subject)] if not v.strip()]
@@ -859,34 +847,16 @@ def staff_page():
             else:
                 today_str = date.today().isoformat()
                 if is_outgoing:
-                    res = api(
-                        "reserveDraft",
-                        username=st.session_state.user,
-                        date=today_str,
-                        docDate=today_str,
-                        doc_type="OUTGOING",
-                        docType="OUTGOING",
-                        subject=subject.strip(),
-                        counterparty=counterparty.strip(),
-                        responsible=responsible.strip(),
-                        notes=notes.strip(),
-                    )
+                    res = api("reserveDraft", username=st.session_state.user, date=today_str, docDate=today_str,
+                        doc_type="OUTGOING", docType="OUTGOING", subject=subject.strip(), counterparty=counterparty.strip(),
+                        responsible=responsible.strip(), notes=notes.strip())
                     st.session_state.draft = normalize_draft(res.get("draft") or res.get("data") or {})
                     st.session_state.editing = False
                     st.rerun()
                 else:
-                    res_draft = api(
-                        "reserveDraft",
-                        username=st.session_state.user,
-                        date=today_str,
-                        docDate=today_str,
-                        doc_type="INCOMING",
-                        docType="INCOMING",
-                        subject=subject.strip(),
-                        counterparty=counterparty.strip(),
-                        responsible=responsible.strip(),
-                        notes=notes.strip(),
-                    )
+                    res_draft = api("reserveDraft", username=st.session_state.user, date=today_str, docDate=today_str,
+                        doc_type="INCOMING", docType="INCOMING", subject=subject.strip(), counterparty=counterparty.strip(),
+                        responsible=responsible.strip(), notes=notes.strip())
                     d_created = normalize_draft(res_draft.get("draft") or res_draft.get("data") or {})
                     res_conf = api("confirmDraft", draft_id=d_created["draft_id"], username=st.session_state.user)
                     rec = res_conf.get("record") or res_conf.get("data") or {}
@@ -918,67 +888,41 @@ def admin_page():
                 year = st.text_input("ឆ្នាំខ្លី (CURRENT_YEAR)", str(s.get("CURRENT_YEAR") or s.get("year_short") or "២៧"))
                 c1, c2 = st.columns(2)
                 with c1:
-                    out_val = s.get("OUTGOING_COUNTER") or s.get("out_next") or "0"
-                    out = st.number_input("លេខរៀងបច្ចុប្បន្ន — លិខិតចេញ (OUTGOING_COUNTER)", min_value=0, value=int(float(out_val)))
+                    out = st.number_input("OUTGOING_COUNTER", min_value=0, value=int(float(s.get("OUTGOING_COUNTER") or s.get("out_next") or "0")))
                 with c2:
-                    in_val = s.get("INCOMING_COUNTER") or s.get("in_next") or "0"
-                    inc = st.number_input("លេខរៀងបច្ចុប្បន្ន — លិខិតចូលប្រចាំឆ្នាំ (INCOMING_COUNTER)", min_value=0, value=int(float(in_val)))
-                save = st.form_submit_button("រក្សាទុកការកំណត់", type="primary")
-            if save:
-                api(
-                    "saveSettings",
-                    username=st.session_state.user,
-                    ORG_SUFFIX=prefix.strip(),
-                    CURRENT_YEAR=str(year).strip(),
-                    OUTGOING_COUNTER=int(out),
-                    INCOMING_COUNTER=int(inc),
-                    prefix=prefix.strip(),
-                    year_short=str(year).strip(),
-                    out_next=int(out),
-                    in_next=int(inc),
-                )
-                st.success("បានរក្សាទុកការកំណត់លេខចេញ-ចូលរួចរាល់។")
+                    inc = st.number_input("INCOMING_COUNTER", min_value=0, value=int(float(s.get("INCOMING_COUNTER") or s.get("in_next") or "0")))
+                if st.form_submit_button("រក្សាទុកការកំណត់", type="primary"):
+                    api("saveSettings", username=st.session_state.user, ORG_SUFFIX=prefix.strip(), CURRENT_YEAR=str(year).strip(),
+                        OUTGOING_COUNTER=int(out), INCOMING_COUNTER=int(inc))
+                    st.success("បានរក្សាទុកការកំណត់រួចរាល់។")
 
     with t2:
         keyword = st.text_input("ស្វែងរកតាមលេខលិខិត កម្មវត្ថុ ឬអង្គភាព", placeholder="វាយពាក្យគន្លឹះដើម្បីស្វែងរក...")
         rec_res = api("listRecords", keyword=keyword.strip())
         records = rec_res.get("records") or rec_res.get("data") or []
-
         outgoing_rows = [r for r in records if normalize_doc_code(r.get("docType") or r.get("doc_type")) == "OUTGOING"]
         incoming_rows = [r for r in records if normalize_doc_code(r.get("docType") or r.get("doc_type")) == "INCOMING"]
 
-        m1, m2, m3, m_save = st.columns([1.0, 1.0, 1.0, 0.30])
+        m1, m2, m3, m_save = st.columns([1.0, 1.0, 1.0, 0.32])
         m1.metric("លិខិតចេញ (Outgoing)", len(outgoing_rows))
         m2.metric("លិខិតចូល (Incoming)", len(incoming_rows))
         m3.metric("សរុបទាំងអស់", len(records))
         with m_save:
-            st.markdown('<div class="compact-save-popover" style="padding-top: 3px;">', unsafe_allow_html=True)
+            st.markdown('<div class="compact-save-popover" style="padding-top: 4px;">', unsafe_allow_html=True)
             with st.popover("💾", help="រក្សាទុក / នាំចេញរបាយការណ៍"):
                 if st.button("📄 PDF", use_container_width=True, key="pop_export_pdf"):
                     st.session_state.trigger_pdf_once = True
                     st.rerun()
                 try:
-                    word_data = build_word_bytes(records, len(outgoing_rows), len(incoming_rows), keyword.strip())
-                    st.download_button(
-                        label="📝 Word",
-                        data=word_data,
+                    st.download_button("📝 Word", build_word_bytes(records, len(outgoing_rows), len(incoming_rows), keyword.strip()),
                         file_name=f"document_report_{date.today().isoformat()}.docx",
-                        mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                        use_container_width=True,
-                        key="pop_export_word",
-                    )
+                        mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document", use_container_width=True, key="pop_export_word")
                 except ModuleNotFoundError:
                     st.caption("ខ្វះ python-docx")
                 try:
-                    excel_data = build_excel_bytes(records)
-                    st.download_button(
-                        label="📊 Excel",
-                        data=excel_data,
+                    st.download_button("📊 Excel", build_excel_bytes(records),
                         file_name=f"document_report_{date.today().isoformat()}.xlsx",
-                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                        use_container_width=True,
-                        key="pop_export_excel",
-                    )
+                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", use_container_width=True, key="pop_export_excel")
                 except ModuleNotFoundError:
                     st.caption("ខ្វះ openpyxl")
             st.markdown("</div>", unsafe_allow_html=True)
