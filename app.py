@@ -1,4 +1,6 @@
 from datetime import date, datetime
+import hashlib
+import hmac
 import io
 import pandas as pd
 import requests
@@ -12,33 +14,8 @@ st.set_page_config(
 )
 
 EN_MONTHS_SHORT = {
-    1: "Jan",
-    2: "Feb",
-    3: "Mar",
-    4: "Apr",
-    5: "May",
-    6: "Jun",
-    7: "Jul",
-    8: "Aug",
-    9: "Sep",
-    10: "Oct",
-    11: "Nov",
-    12: "Dec",
-}
-
-KH_MONTHS = {
-    1: "មករា",
-    2: "កុម្ភៈ",
-    3: "មីនា",
-    4: "មេសា",
-    5: "ឧសភា",
-    6: "មិថុនា",
-    7: "កក្កដា",
-    8: "សីហា",
-    9: "កញ្ញា",
-    10: "តុលា",
-    11: "វិច្ឆិកា",
-    12: "ធ្នូ",
+    1: "Jan", 2: "Feb", 3: "Mar", 4: "Apr", 5: "May", 6: "Jun",
+    7: "Jul", 8: "Aug", 9: "Sep", 10: "Oct", 11: "Nov", 12: "Dec",
 }
 
 KH_DIGITS = str.maketrans("0123456789", "០១២៣៤៥៦៧៨៩")
@@ -46,6 +23,46 @@ KH_DIGITS = str.maketrans("0123456789", "០១២៣៤៥៦៧៨៩")
 
 def to_khmer_digits(text):
     return str(text or "").translate(KH_DIGITS)
+
+
+def _auth_secret_key() -> bytes:
+    token = str(st.secrets.get("app", {}).get("api_token", "default-secret-key"))
+    return token.encode("utf-8")
+
+
+def _sign_session(username: str, role: str) -> str:
+    msg = f"{username}:{role}".encode("utf-8")
+    return hmac.new(_auth_secret_key(), msg, hashlib.sha256).hexdigest()[:24]
+
+
+def set_persisted_auth(username: str, role: str):
+    st.session_state.user = username
+    st.session_state.role = role
+    st.query_params["u"] = username
+    st.query_params["r"] = role
+    st.query_params["s"] = _sign_session(username, role)
+
+
+def clear_persisted_auth():
+    for k in ["user", "role", "draft", "editing", "last_confirmed", "trigger_pdf_once"]:
+        st.session_state.pop(k, None)
+    for qp in ["u", "r", "s"]:
+        if qp in st.query_params:
+            del st.query_params[qp]
+
+
+def restore_auth_from_query():
+    if "user" in st.session_state and "role" in st.session_state:
+        return
+    u = str(st.query_params.get("u", "")).strip()
+    r = str(st.query_params.get("r", "")).strip().lower()
+    s = str(st.query_params.get("s", "")).strip()
+    users = st.secrets.get("users", {})
+    if u and r in ("admin", "staff") and u in users:
+        expected_role = str(users[u].get("role", "staff")).lower()
+        if r == expected_role and hmac.compare_digest(s, _sign_session(u, r)):
+            st.session_state.user = u
+            st.session_state.role = r
 
 
 def _parse_date_safe(val):
@@ -64,16 +81,9 @@ def _parse_date_safe(val):
         s = s.split("(", 1)[0].strip()
 
     formats = [
-        "%Y-%m-%d",
-        "%m/%d/%Y",
-        "%d/%m/%Y",
-        "%Y/%m/%d",
-        "%d-%m-%Y",
-        "%m-%d-%Y",
-        "%d-%b-%Y",
-        "%a %b %d %Y %H:%M:%S GMT%z",
-        "%a %b %d %Y %H:%M:%S GMT",
-        "%a %b %d %Y",
+        "%Y-%m-%d", "%m/%d/%Y", "%d/%m/%Y", "%Y/%m/%d",
+        "%d-%m-%Y", "%m-%d-%Y", "%d-%b-%Y",
+        "%a %b %d %Y %H:%M:%S GMT%z", "%a %b %d %Y %H:%M:%S GMT", "%a %b %d %Y",
     ]
     for fmt in formats:
         try:
@@ -83,9 +93,8 @@ def _parse_date_safe(val):
 
     parts = s.split()
     if len(parts) >= 4:
-        short_4 = " ".join(parts[:4])
         try:
-            return datetime.strptime(short_4, "%a %b %d %Y").date()
+            return datetime.strptime(" ".join(parts[:4]), "%a %b %d %Y").date()
         except ValueError:
             pass
 
@@ -172,12 +181,6 @@ input, textarea, select {
     box-shadow: 0 2px 6px rgba(15, 53, 89, 0.08) !important;
 }
 
-[data-testid="stSidebarCollapsedControl"] button:hover,
-[data-testid="collapsedControl"] button:hover {
-    background-color: #dcebfa !important;
-    border-color: #9ec5ec !important;
-}
-
 [data-testid="stSidebarCollapsedControl"] button::after,
 [data-testid="collapsedControl"] button::after {
     content: "☰" !important;
@@ -189,26 +192,12 @@ input, textarea, select {
     display: inline-block !important;
 }
 
-[data-testid="stTextInput"] [data-testid="stIconMaterial"],
-[data-testid="stTextInput"] button [data-testid="stIconMaterial"] {
-    font-family: "Material Symbols Rounded", "Material Icons" !important;
-    font-size: 20px !important;
-    line-height: 1 !important;
-    color: #475569 !important;
-    opacity: 1 !important;
-}
-
 .block-container,
 [data-testid="stAppViewContainer"] .main .block-container,
 section.main > div.block-container {
     padding-top: 3.5rem !important;
     padding-bottom: 1.2rem !important;
     max-width: 1120px !important;
-}
-
-[data-testid="stVerticalBlockBorderWrapper"] > div {
-    padding-top: 0.7rem !important;
-    padding-bottom: 0.7rem !important;
 }
 
 [data-testid="stSidebar"] {
@@ -228,29 +217,20 @@ section.main > div.block-container {
     color: #ffffff !important;
     font-family: var(--font-khmer) !important;
     line-height: 1.65 !important;
-    letter-spacing: 0px !important;
-    text-shadow: none !important;
-}
-[data-testid="stSidebar"] [data-testid="stIconMaterial"] {
-    color: #ffffff !important;
 }
 [data-testid="stSidebar"] hr {
     border-color: rgba(255, 255, 255, 0.16) !important;
     margin: 0.65rem 0 !important;
 }
-
 [data-testid="stSidebar"] .stButton > button {
     background-color: #ffffff !important;
     color: #0f3559 !important;
     border: 1px solid #cbd5e1 !important;
     font-weight: 600 !important;
-    opacity: 1 !important;
-    visibility: visible !important;
 }
 [data-testid="stSidebar"] .stButton > button:hover {
     background-color: #e0f2fe !important;
     color: #0c2d48 !important;
-    border-color: #7dd3fc !important;
 }
 [data-testid="stSidebar"] .stButton > button p,
 [data-testid="stSidebar"] .stButton > button span {
@@ -270,7 +250,6 @@ section.main > div.block-container {
     margin-top: 0.25rem !important;
     margin-bottom: 0.85rem !important;
     box-shadow: 0 3px 10px rgba(15, 53, 89, 0.14);
-    overflow: visible !important;
 }
 
 .number-box {
@@ -282,26 +261,21 @@ section.main > div.block-container {
     margin-top: 0.2rem;
     margin-bottom: 0.7rem;
     color: var(--navy-dark);
-    box-shadow: 0 2px 5px rgba(18, 63, 107, 0.05);
 }
 .number-box .num-caption {
     font-size: 13.5px;
     font-weight: 600;
     color: var(--text-muted);
-    line-height: 1.6 !important;
 }
 .number-box h2 {
     color: var(--navy-light) !important;
     margin: 3px 0 !important;
     font-size: 22px !important;
     font-weight: 700 !important;
-    line-height: 1.6 !important;
 }
 .number-box .num-meta {
     font-size: 13.5px;
     color: var(--navy-main);
-    line-height: 1.6 !important;
-    margin-top: 1px;
 }
 
 .doc-badge {
@@ -310,7 +284,6 @@ section.main > div.block-container {
     border-radius: 999px;
     font-size: 12px;
     font-weight: 600;
-    line-height: 1.5 !important;
 }
 .badge-out {
     background-color: #dbeafe;
@@ -327,7 +300,6 @@ section.main > div.block-container {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px 20px;
-    padding: 2px 2px;
 }
 .rec-item {
     padding: 4px 0 6px 0;
@@ -336,18 +308,15 @@ section.main > div.block-container {
 .rec-item.full {
     grid-column: 1 / -1;
     border-bottom: none;
-    padding-bottom: 2px;
 }
 .rec-label {
     font-size: 12.5px;
     color: var(--navy-main);
     font-weight: 700;
-    line-height: 1.55 !important;
 }
 .rec-val {
     font-size: 14.5px;
     color: var(--text-main);
-    line-height: 1.65 !important;
     margin-top: 2px;
     word-break: break-word;
 }
@@ -361,15 +330,6 @@ section.main > div.block-container {
     background-color: #eef5fc !important;
     border: 1px solid #c5dcf5 !important;
     color: #0f3559 !important;
-    font-size: 17px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    box-shadow: 0 2px 6px rgba(15, 53, 89, 0.08) !important;
-}
-.compact-save-popover [data-testid="stPopover"] > button:hover {
-    background-color: #dcebfa !important;
-    border-color: #9ec5ec !important;
 }
 .compact-save-popover [data-testid="stPopover"] > button [data-testid="stIconMaterial"] {
     display: none !important;
@@ -379,123 +339,21 @@ iframe[title="streamlit_components_v1.components_html"] {
     display: none !important;
 }
 
-[data-testid="stTextInput"]:has(input[aria-label*="ឈ្មោះម្ចាស់លិខិត"]) {
-    padding: 0 !important;
-    margin-bottom: 0.35rem !important;
-}
-[data-testid="stTextInput"]:has(input[aria-label*="ឈ្មោះម្ចាស់លិខិត"]) [data-testid="stWidgetLabel"] p {
-    font-family: var(--font-khmer) !important;
-    font-size: 14px !important;
-    font-weight: 700 !important;
-    color: var(--navy-dark) !important;
-    line-height: 1.6 !important;
-    padding: 0 !important;
-    margin: 0 0 0.15rem 0 !important;
-}
-[data-testid="stTextInput"]:has(input[aria-label*="ឈ្មោះម្ចាស់លិខិត"]) div[data-baseweb="base-input"],
-[data-testid="stTextInput"]:has(input[aria-label*="ឈ្មោះម្ចាស់លិខិត"]) div[data-baseweb="input"] {
-    min-height: 42px !important;
-    height: 42px !important;
-    border-radius: 8px !important;
-    background-color: #ffffff !important;
-    align-items: center !important;
-}
-[data-testid="stTextInput"]:has(input[aria-label*="ឈ្មោះម្ចាស់លិខិត"]) input {
-    font-family: var(--font-khmer) !important;
-    font-size: 14px !important;
-    line-height: 1.5 !important;
-    color: #0f172a !important;
-    padding: 8px 12px !important;
-    margin: 0 !important;
-    height: 100% !important;
-}
-[data-testid="stTextInput"]:has(input[aria-label*="ឈ្មោះម្ចាស់លិខិត"]) input::placeholder {
-    font-family: var(--font-khmer) !important;
-    font-size: 13.5px !important;
-    line-height: 1.5 !important;
-    color: #8a95a6 !important;
-    opacity: 1 !important;
-}
-[data-testid="stHorizontalBlock"] {
-    align-items: flex-start !important;
-    gap: 0.75rem !important;
-}
-[data-testid="stTextInput"]:has(input[aria-label*="ឈ្មោះម្ចាស់លិខិត"]) [data-testid="stWidgetLabel"],
-[data-testid="stTextInput"]:has(input[aria-label*="កំណត់សម្គាល់"]) [data-testid="stWidgetLabel"] {
-    min-height: 28px !important;
-    display: flex !important;
-    align-items: flex-end !important;
-    margin-bottom: 4px !important;
-}
-[data-testid="stTextInput"]:has(input[aria-label*="ឈ្មោះម្ចាស់លិខិត"]) {
-    margin-top: -2px !important;
-}
-
-[data-testid="stTextInput"]:has(input[aria-label*="កម្មវត្ថុ / ខ្លឹមសារលិខិត"]) [data-testid="stWidgetLabel"] p::after,
-[data-testid="stTextArea"]:has(textarea[aria-label*="កម្មវត្ថុ / ខ្លឹមសារលិខិត"]) [data-testid="stWidgetLabel"] p::after,
-[data-testid="stTextInput"]:has(input[aria-label*="កន្លែងទទួល"]) [data-testid="stWidgetLabel"] p::after,
-[data-testid="stTextInput"]:has(input[aria-label*="អង្គភាពផ្ញើ"]) [data-testid="stWidgetLabel"] p::after,
-[data-testid="stTextInput"]:has(input[aria-label*="ឈ្មោះម្ចាស់លិខិត"]) [data-testid="stWidgetLabel"] p::after {
-    content: " *" !important;
-    color: #dc2626 !important;
-    font-weight: 700 !important;
-    font-size: 15px !important;
-    vertical-align: baseline !important;
-    line-height: 1 !important;
-    margin-left: 2px !important;
-}
-
 @media (max-width: 768px) {
     .rec-grid {
         grid-template-columns: 1fr;
-        gap: 6px;
     }
     .doc-title {
         font-size: 16px;
         padding: 13px 16px !important;
     }
 }
-
-[data-testid="stVerticalBlock"] > div {
-    gap: 0.35rem !important;
-}
-[data-testid="stTextInput"],
-[data-testid="stTextArea"],
-[data-testid="stNumberInput"],
-[data-testid="stRadio"] {
-    margin-bottom: 0.35rem !important;
-}
-[data-testid="stWidgetLabel"] p {
-    font-size: 14px !important;
-    font-weight: 700 !important;
-    color: var(--navy-dark) !important;
-    line-height: 1.6 !important;
-    margin-bottom: 0.15rem !important;
-}
-.stButton > button,
-.stFormSubmitButton > button,
-.stDownloadButton > button {
-    font-family: var(--font-khmer) !important;
-    border-radius: 8px !important;
-    padding: 0.42rem 0.9rem !important;
-    font-weight: 600 !important;
-    line-height: 1.6 !important;
-}
-[data-testid="stTabs"] [data-baseweb="tab-list"] {
-    gap: 6px;
-    margin-bottom: 0.45rem;
-}
-[data-testid="stTabs"] [data-baseweb="tab"] {
-    padding: 6px 14px !important;
-    border-radius: 8px 8px 0 0 !important;
-    font-weight: 600 !important;
-}
 </style>""",
     unsafe_allow_html=True,
 )
 
 
-def api(action, **payload):
+def api(action, silent_error=False, **payload):
     a = st.secrets.get("app", {})
     if not a.get("apps_script_url") or not a.get("api_token"):
         st.error("សូមកំណត់ Apps Script URL និង API token ក្នុង Streamlit Secrets ជាមុន។")
@@ -515,6 +373,8 @@ def api(action, **payload):
             raise ValueError(data.get("error") or data.get("message") or "API error")
         return data
     except Exception as e:
+        if silent_error:
+            return None
         st.error(f"ការភ្ជាប់ Google Sheets មានបញ្ហា៖ {e}")
         st.stop()
 
@@ -600,15 +460,8 @@ def build_excel_bytes(records):
     ws.title = "បញ្ជីលិខិតចេញ-ចូល"
 
     headers = [
-        "ល.រ",
-        "Sheet",
-        "ប្រភេទលិខិត",
-        "លេខលិខិត",
-        "កាលបរិច្ឆេទ",
-        "កម្មវត្ថុ",
-        "អង្គភាពពាក់ព័ន្ធ",
-        "អ្នកបញ្ចូល",
-        "ស្ថានភាព",
+        "ល.រ", "Sheet", "ប្រភេទលិខិត", "លេខលិខិត", "កាលបរិច្ឆេទ",
+        "កម្មវត្ថុ", "អង្គភាពពាក់ព័ន្ធ", "អ្នកបញ្ចូល", "ស្ថានភាព",
     ]
     ws.append(headers)
 
@@ -651,7 +504,6 @@ def build_word_bytes(records, outgoing_count, incoming_count, keyword=""):
     headers = ["ល.រ", "ប្រភេទ", "លេខលិខិត", "កាលបរិច្ឆេទ", "កម្មវត្ថុ", "អង្គភាពពាក់ព័ន្ធ", "ស្ថានភាព"]
     table = doc.add_table(rows=1, cols=len(headers))
     table.style = "Table Grid"
-
     for i, h in enumerate(headers):
         table.rows[0].cells[i].text = h
 
@@ -697,7 +549,7 @@ def trigger_popup_pdf_report(records, outgoing_count, incoming_count, keyword=""
 <meta charset="utf-8">
 <title>របាយការណ៍បញ្ជីលិខិតចេញ-ចូល</title>
 <style>
-  body {{ font-family: "Kantumruy Pro", "Khmer OS Battambang", "Khmer OS Siemreap", sans-serif; margin: 24px; color: #0f172a; }}
+  body {{ font-family: "Kantumruy Pro", "Khmer OS Battambang", sans-serif; margin: 24px; color: #0f172a; }}
   h2 {{ margin: 0 0 6px 0; color: #0f3559; }}
   .meta {{ font-size: 13px; color: #475569; margin-bottom: 12px; }}
   .summary {{ display: flex; gap: 20px; background: #eef5fc; border: 1px solid #c5dcf5; padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; font-size: 14px; }}
@@ -727,9 +579,7 @@ def trigger_popup_pdf_report(records, outgoing_count, incoming_count, keyword=""
     <tbody>{tbody_content}</tbody>
   </table>
   <script>
-    window.onload = function() {{
-      setTimeout(function() {{ window.print(); }}, 200);
-    }};
+    window.onload = function() {{ setTimeout(function() {{ window.print(); }}, 200); }};
   </script>
 </body>
 </html>"""
@@ -818,25 +668,13 @@ def delete_dialog(record: dict, doc_type: str):
 
 
 def render_doc_table(rows, doc_type: str):
-    if isinstance(rows, pd.DataFrame):
-        records = rows.to_dict(orient="records")
-    else:
-        records = list(rows or [])
-
+    records = rows.to_dict(orient="records") if isinstance(rows, pd.DataFrame) else list(rows or [])
     if not records:
         st.info("មិនទាន់មានទិន្នន័យលិខិតក្នុងប្រភេទនេះទេ។")
         return
 
     widths = [1.8, 1.3, 1.8, 1.5, 1.5, 1.0, 1.2]
-    headers = [
-        "លេខលិខិត",
-        "កាលបរិច្ឆេទ",
-        "កម្មវត្ថុ",
-        "អង្គភាពពាក់ព័ន្ធ",
-        "កំណត់សម្គាល់",
-        "ស្ថានភាព",
-        "សកម្មភាព",
-    ]
+    headers = ["លេខលិខិត", "កាលបរិច្ឆេទ", "កម្មវត្ថុ", "អង្គភាពពាក់ព័ន្ធ", "កំណត់សម្គាល់", "ស្ថានភាព", "សកម្មភាព"]
     cols = st.columns(widths)
     for col, title in zip(cols, headers):
         col.markdown(f"**{title}**")
@@ -877,29 +715,15 @@ def login():
         with st.container(border=True):
             st.subheader("ចូលប្រើប្រាស់ប្រព័ន្ធ")
             with st.form("login_form", clear_on_submit=False):
-                u = st.text_input(
-                    "ឈ្មោះអ្នកប្រើប្រាស់",
-                    placeholder="បញ្ចូលឈ្មោះអ្នកប្រើប្រាស់",
-                    key="login_user",
-                ).strip()
-                p = st.text_input(
-                    "ពាក្យសម្ងាត់",
-                    type="password",
-                    placeholder="បញ្ចូលពាក្យសម្ងាត់",
-                    key="login_pass",
-                )
-                ok = st.form_submit_button(
-                    "ចូលប្រើប្រាស់",
-                    type="primary",
-                    use_container_width=True,
-                    key="login_btn",
-                )
+                u = st.text_input("ឈ្មោះអ្នកប្រើប្រាស់", placeholder="បញ្ចូលឈ្មោះអ្នកប្រើប្រាស់", key="login_user").strip()
+                p = st.text_input("ពាក្យសម្ងាត់", type="password", placeholder="បញ្ចូលពាក្យសម្ងាត់", key="login_pass")
+                ok = st.form_submit_button("ចូលប្រើប្រាស់", type="primary", use_container_width=True, key="login_btn")
             if ok:
                 users = st.secrets.get("users", {})
                 user = users.get(u)
                 if user and user.get("password") == p:
-                    st.session_state.user = u
-                    st.session_state.role = str(user.get("role", "staff")).lower()
+                    role = str(user.get("role", "staff")).lower()
+                    set_persisted_auth(u, role)
                     st.rerun()
                 else:
                     st.error("ឈ្មោះអ្នកប្រើប្រាស់ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ។")
@@ -966,6 +790,13 @@ def staff_page():
                 st.session_state.editing = not st.session_state.get("editing", False)
                 st.rerun()
 
+        if st.button("🏠 ត្រឡប់ទៅទំព័រដើម (បោះបង់លេខព្រាង)", use_container_width=True):
+            if d.get("draft_id"):
+                api("cancelDraft", silent_error=True, draft_id=d["draft_id"], username=st.session_state.user)
+            st.session_state.draft = None
+            st.session_state.editing = False
+            st.rerun()
+
         if st.session_state.get("editing"):
             with st.container(border=True):
                 st.markdown("**កែប្រែព័ត៌មានសេចក្តីព្រាង**")
@@ -993,67 +824,28 @@ def staff_page():
             show_record(r)
 
     with st.container(border=True):
-        doc_type = st.radio(
-            "ជ្រើសរើសប្រភេទលិខិត",
-            ["លិខិតចេញ", "លិខិតចូល"],
-            horizontal=True,
-            key="new_doc_type",
-        )
+        doc_type = st.radio("ជ្រើសរើសប្រភេទលិខិត", ["លិខិតចេញ", "លិខិតចូល"], horizontal=True, key="new_doc_type")
         is_outgoing = doc_type == "លិខិតចេញ"
 
         if is_outgoing:
-            subject = st.text_area(
-                "កម្មវត្ថុ / ខ្លឹមសារលិខិត",
-                height=80,
-                placeholder="ឧ. លិខិតអញ្ជើញ..., សំណើ..., របាយការណ៍ស្តីពី...",
-                key="new_subject",
-            )
-            counterparty = st.text_input(
-                "កន្លែងទទួល",
-                placeholder="ឧ. ក្រសួង / មន្ទីរ / អង្គភាពទទួល...",
-                key="new_counterparty",
-            )
+            subject = st.text_area("កម្មវត្ថុ / ខ្លឹមសារលិខិត", height=80, placeholder="ឧ. លិខិតអញ្ជើញ..., សំណើ..., របាយការណ៍ស្តីពី...", key="new_subject")
+            counterparty = st.text_input("កន្លែងទទួល", placeholder="ឧ. ក្រសួង / មន្ទីរ / អង្គភាពទទួល...", key="new_counterparty")
         else:
-            counterparty = st.text_input(
-                "អង្គភាពផ្ញើ",
-                placeholder="ឧ. ក្រសួង / មន្ទីរ / អង្គភាព..., ដែលផ្ញើលិខិតមក",
-                key="new_counterparty",
-            )
-            subject = st.text_area(
-                "កម្មវត្ថុ / ខ្លឹមសារលិខិត",
-                height=80,
-                placeholder="ឧ. លិខិតអញ្ជើញ..., សំណើ..., របាយការណ៍ស្តីពី...",
-                key="new_subject",
-            )
+            counterparty = st.text_input("អង្គភាពផ្ញើ", placeholder="ឧ. ក្រសួង / មន្ទីរ / អង្គភាព..., ដែលផ្ញើលិខិតមក", key="new_counterparty")
+            subject = st.text_area("កម្មវត្ថុ / ខ្លឹមសារលិខិត", height=80, placeholder="ឧ. លិខិតអញ្ជើញ..., សំណើ..., របាយការណ៍ស្តីពី...", key="new_subject")
 
         c1, c2 = st.columns([1, 1.3])
         with c1:
-            responsible = st.text_input(
-                "ឈ្មោះម្ចាស់លិខិត",
-                placeholder="ឈ្មោះអ្នកចុះហត្ថលេខាលើលិខិត",
-                key="new_responsible",
-            )
+            responsible = st.text_input("ឈ្មោះម្ចាស់លិខិត", placeholder="ឈ្មោះអ្នកចុះហត្ថលេខាលើលិខិត", key="new_responsible")
         with c2:
-            notes = st.text_input(
-                "កំណត់សម្គាល់",
-                placeholder="ឧ. ជាចំនួន..., / ភ្ជាប់ឧបសម្ព័ន្ធ...",
-                key="new_notes",
-            )
+            notes = st.text_input("កំណត់សម្គាល់", placeholder="ឧ. ជាចំនួន..., / ភ្ជាប់ឧបសម្ព័ន្ធ...", key="new_notes")
 
         btn_label = "ស្នើលេខចេញ" if is_outgoing else "ចុះបញ្ជីលិខិតចូល"
         submit = st.button(btn_label, type="primary", use_container_width=True, key="new_submit_btn")
 
         if submit:
             cp_label = "កន្លែងទទួល" if is_outgoing else "អង្គភាពផ្ញើ"
-            missing = [
-                n
-                for n, v in [
-                    (cp_label, counterparty),
-                    ("ឈ្មោះម្ចាស់លិខិត", responsible),
-                    ("កម្មវត្ថុ / ខ្លឹមសារលិខិត", subject),
-                ]
-                if not v.strip()
-            ]
+            missing = [n for n, v in [(cp_label, counterparty), ("ឈ្មោះម្ចាស់លិខិត", responsible), ("កម្មវត្ថុ / ខ្លឹមសារលិខិត", subject)] if not v.strip()]
             if missing:
                 st.error("សូមបំពេញ៖ " + " ។ ".join(missing))
             else:
@@ -1071,8 +863,7 @@ def staff_page():
                         responsible=responsible.strip(),
                         notes=notes.strip(),
                     )
-                    raw_draft = res.get("draft") or res.get("data") or {}
-                    st.session_state.draft = normalize_draft(raw_draft)
+                    st.session_state.draft = normalize_draft(res.get("draft") or res.get("data") or {})
                     st.session_state.editing = False
                     st.rerun()
                 else:
@@ -1115,14 +906,8 @@ def admin_page():
         s = s_res.get("settings") or s_res.get("data") or {}
         with st.container(border=True):
             with st.form("settings"):
-                prefix = st.text_input(
-                    "អក្សរកាត់សម្រាប់តែលិខិតចេញ (ORG_SUFFIX)",
-                    s.get("ORG_SUFFIX") or s.get("prefix") or "ក.រ.គ./២៦",
-                )
-                year = st.text_input(
-                    "ឆ្នាំខ្លី (CURRENT_YEAR)",
-                    str(s.get("CURRENT_YEAR") or s.get("year_short") or "២៧"),
-                )
+                prefix = st.text_input("អក្សរកាត់សម្រាប់តែលិខិតចេញ (ORG_SUFFIX)", s.get("ORG_SUFFIX") or s.get("prefix") or "ក.រ.គ./២៦")
+                year = st.text_input("ឆ្នាំខ្លី (CURRENT_YEAR)", str(s.get("CURRENT_YEAR") or s.get("year_short") or "២៧"))
                 c1, c2 = st.columns(2)
                 with c1:
                     out_val = s.get("OUTGOING_COUNTER") or s.get("out_next") or "0"
@@ -1130,7 +915,6 @@ def admin_page():
                 with c2:
                     in_val = s.get("INCOMING_COUNTER") or s.get("in_next") or "0"
                     inc = st.number_input("លេខរៀងបច្ចុប្បន្ន — លិខិតចូលប្រចាំឆ្នាំ (INCOMING_COUNTER)", min_value=0, value=int(float(in_val)))
-
                 save = st.form_submit_button("រក្សាទុកការកំណត់", type="primary")
             if save:
                 api(
@@ -1148,10 +932,7 @@ def admin_page():
                 st.success("បានរក្សាទុកការកំណត់លេខចេញ-ចូលរួចរាល់។")
 
     with t2:
-        keyword = st.text_input(
-            "ស្វែងរកតាមលេខលិខិត កម្មវត្ថុ ឬអង្គភាព",
-            placeholder="វាយពាក្យគន្លឹះដើម្បីស្វែងរក...",
-        )
+        keyword = st.text_input("ស្វែងរកតាមលេខលិខិត កម្មវត្ថុ ឬអង្គភាព", placeholder="វាយពាក្យគន្លឹះដើម្បីស្វែងរក...")
         rec_res = api("listRecords", keyword=keyword.strip())
         records = rec_res.get("records") or rec_res.get("data") or []
 
@@ -1168,7 +949,6 @@ def admin_page():
                 if st.button("📄 PDF", use_container_width=True, key="pop_export_pdf"):
                     st.session_state.trigger_pdf_once = True
                     st.rerun()
-
                 try:
                     word_data = build_word_bytes(records, len(outgoing_rows), len(incoming_rows), keyword.strip())
                     st.download_button(
@@ -1181,7 +961,6 @@ def admin_page():
                     )
                 except ModuleNotFoundError:
                     st.caption("ខ្វះ python-docx")
-
                 try:
                     excel_data = build_excel_bytes(records)
                     st.download_button(
@@ -1197,23 +976,11 @@ def admin_page():
             st.markdown("</div>", unsafe_allow_html=True)
 
         if st.session_state.pop("trigger_pdf_once", False):
-            trigger_popup_pdf_report(
-                records=records,
-                outgoing_count=len(outgoing_rows),
-                incoming_count=len(incoming_rows),
-                keyword=keyword.strip(),
-            )
+            trigger_popup_pdf_report(records, len(outgoing_rows), len(incoming_rows), keyword.strip())
 
-        sub_out, sub_in = st.tabs(
-            [
-                f"📤 លិខិតចេញ ({len(outgoing_rows)})",
-                f"📥 លិខិតចូល ({len(incoming_rows)})",
-            ]
-        )
-
+        sub_out, sub_in = st.tabs([f"📤 លិខិតចេញ ({len(outgoing_rows)})", f"📥 លិខិតចូល ({len(incoming_rows)})"])
         with sub_out:
             render_doc_table(outgoing_rows, doc_type="outgoing")
-
         with sub_in:
             render_doc_table(incoming_rows, doc_type="incoming")
 
@@ -1233,15 +1000,11 @@ def admin_page():
                     replacement = st.text_input("តម្លៃដែល Admin អនុម័ត", x.get("requested_value") or x.get("proposedChanges") or "")
                     decision = st.radio("លទ្ធផល", ["Approved", "Rejected"], horizontal=True)
                     if st.form_submit_button("ដោះស្រាយ", type="primary"):
-                        api(
-                            "resolveCorrection",
-                            correction_id=cid,
-                            username=st.session_state.user,
-                            decision=decision,
-                            replacement=replacement,
-                        )
+                        api("resolveCorrection", correction_id=cid, username=st.session_state.user, decision=decision, replacement=replacement)
                         st.rerun()
 
+
+restore_auth_from_query()
 
 if "user" not in st.session_state:
     login()
@@ -1251,8 +1014,11 @@ else:
         st.write("អ្នកប្រើ៖ " + st.session_state.user)
         st.write("តួនាទី៖ " + ("Admin" if st.session_state.role == "admin" else "Staff"))
         st.divider()
-        if st.button("ចាកចេញ", use_container_width=True):
-            for k in ["user", "role", "draft", "editing", "last_confirmed", "trigger_pdf_once"]:
-                st.session_state.pop(k, None)
+        if st.button("🏠 ទំព័រដើម", use_container_width=True, key="sidebar_home_btn"):
+            st.session_state.draft = None
+            st.session_state.editing = False
+            st.rerun()
+        if st.button("ចាកចេញ", use_container_width=True, key="sidebar_logout_btn"):
+            clear_persisted_auth()
             st.rerun()
     admin_page() if st.session_state.role == "admin" else staff_page()
