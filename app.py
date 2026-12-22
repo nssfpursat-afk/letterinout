@@ -760,7 +760,7 @@ def staff_page():
     if st.session_state.draft:
         d = normalize_draft(st.session_state.draft)
         is_out_draft = normalize_doc_code(d.get("doc_type")) == "OUTGOING"
-        st.warning("លេខនេះជាលេខព្រាង មិនទាន់ផ្លូវការទេ។ សូមពិនិត្យ និងបញ្ជាក់ដើម្បីបញ្ចូលទៅ Sheet ផ្លូវការ។")
+        st.warning("លេខនេះជាលេខព្រាង ។ សូមពិនិត្យ និងបញ្ជាក់")
         st.markdown(
             f"""<div class="number-box">
                 <div class="num-caption">លេខលិខិតព្រាង · {doc_badge_html(d["doc_type"])}</div>
@@ -770,12 +770,12 @@ def staff_page():
             unsafe_allow_html=True,
         )
         with st.container(border=True):
-            st.markdown("**សូមពិនិត្យព័ត៌មានទាំងអស់**")
+            st.markdown("**សូមពិនិត្យព័ត៌មានទាំងអស់ម្ដងទៀត**")
             show_record(d)
 
         a, b = st.columns(2)
         with a:
-            if st.button("✓ រួចរាល់ — បញ្ជាក់ជាផ្លូវការ", type="primary", use_container_width=True):
+            if st.button("✓ បញ្ជាក់ជាផ្លូវការ", type="primary", use_container_width=True):
                 res = api("confirmDraft", draft_id=d["draft_id"], username=st.session_state.user)
                 rec = res.get("record") or res.get("data") or {}
                 if not isinstance(rec, dict):
@@ -947,7 +947,7 @@ def admin_page():
         outgoing_rows = [r for r in records if normalize_doc_code(r.get("docType") or r.get("doc_type")) == "OUTGOING"]
         incoming_rows = [r for r in records if normalize_doc_code(r.get("docType") or r.get("doc_type")) == "INCOMING"]
 
-        m1, m2, m3, m_save = st.columns([1.9, 1.0, 1.0, 0.45])
+        m1, m2, m3, m_save = st.columns([1.0, 1.0, 1.0, 0.30])
         m1.metric("លិខិតចេញ (Outgoing)", len(outgoing_rows))
         m2.metric("លិខិតចូល (Incoming)", len(incoming_rows))
         m3.metric("សរុបទាំងអស់", len(records))
