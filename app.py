@@ -947,12 +947,12 @@ def admin_page():
         outgoing_rows = [r for r in records if normalize_doc_code(r.get("docType") or r.get("doc_type")) == "OUTGOING"]
         incoming_rows = [r for r in records if normalize_doc_code(r.get("docType") or r.get("doc_type")) == "INCOMING"]
 
-        m1, m2, m3, m_save = st.columns([1, 1.2, 1.2, 0.45])
+        m1, m2, m3, m_save = st.columns([1.0, 1.0, 1.0, 0.45])
         m1.metric("លិខិតចេញ (Outgoing)", len(outgoing_rows))
         m2.metric("លិខិតចូល (Incoming)", len(incoming_rows))
         m3.metric("សរុបទាំងអស់", len(records))
         with m_save:
-            st.markdown('<div class="compact-save-popover" style="padding-top: 6px;">', unsafe_allow_html=True)
+            st.markdown('<div class="compact-save-popover" style="padding-top: 3px;">', unsafe_allow_html=True)
             with st.popover("💾", help="រក្សាទុក / នាំចេញរបាយការណ៍"):
                 if st.button("📄 PDF", use_container_width=True, key="pop_export_pdf"):
                     st.session_state.trigger_pdf_once = True
