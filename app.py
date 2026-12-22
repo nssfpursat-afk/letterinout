@@ -947,7 +947,7 @@ def admin_page():
         outgoing_rows = [r for r in records if normalize_doc_code(r.get("docType") or r.get("doc_type")) == "OUTGOING"]
         incoming_rows = [r for r in records if normalize_doc_code(r.get("docType") or r.get("doc_type")) == "INCOMING"]
 
-        m1, m2, m3, m_save = st.columns([1.0, 1.0, 1.0, 0.45])
+        m1, m2, m3, m_save = st.columns([1.9, 1.0, 1.0, 0.45])
         m1.metric("លិខិតចេញ (Outgoing)", len(outgoing_rows))
         m2.metric("លិខិតចូល (Incoming)", len(incoming_rows))
         m3.metric("សរុបទាំងអស់", len(records))
