@@ -201,7 +201,7 @@ input, textarea, select {
 section.main > div.block-container {
     padding-top: 2.1rem !important;
     padding-bottom: 1.4rem !important;
-    max-width: 1200px !important;
+    max-width: 1220px !important;
 }
 
 /* Sidebar */
@@ -315,7 +315,7 @@ section.main > div.block-container {
     border: 1px solid #bfdbfe;
     border-radius: 6px;
     padding: 2px 8px;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 700;
     white-space: nowrap;
 }
@@ -345,15 +345,16 @@ section.main > div.block-container {
 .tbl-head {
     background: #e2e8f0;
     border-radius: 8px;
-    padding: 6px 6px;
+    padding: 7px 10px;
     margin-bottom: 6px;
 }
 .tbl-row-wrap [data-testid="stHorizontalBlock"] {
     align-items: center !important;
+    min-height: 46px !important;
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 8px;
-    padding: 4px 6px;
+    padding: 5px 10px;
     margin-bottom: 6px !important;
 }
 .tbl-head [data-testid="stHorizontalBlock"] {
@@ -363,11 +364,17 @@ section.main > div.block-container {
 [data-testid="stHorizontalBlock"] [data-testid="column"] {
     padding-left: 0.25rem !important;
     padding-right: 0.25rem !important;
+    display: flex !important;
+    align-items: center !important;
 }
 .tbl-cell {
+    display: flex !important;
+    align-items: center !important;
+    width: 100%;
+    height: 32px;
     font-size: 13px;
     color: var(--text-main);
-    padding: 2px 4px;
+    padding: 0 4px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -382,13 +389,24 @@ section.main > div.block-container {
 }
 
 /* Uniform small action buttons inside table */
+.tbl-actions {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+}
 .tbl-actions [data-testid="stHorizontalBlock"] {
     background: transparent !important;
     border: none !important;
     padding: 0 !important;
     margin: 0 !important;
-    gap: 4px !important;
-    justify-content: flex-end !important;
+    min-height: 0 !important;
+    gap: 5px !important;
+    flex-wrap: nowrap !important;
+}
+.tbl-actions [data-testid="column"] {
+    padding: 0 !important;
+    width: auto !important;
+    flex: 0 0 auto !important;
 }
 .tbl-actions button,
 .tbl-actions [data-testid="stBaseButton-secondary"] {
@@ -407,6 +425,7 @@ section.main > div.block-container {
     justify-content: center !important;
     background-color: #f8fafc !important;
     border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
 }
 .tbl-actions button:hover {
     background-color: #eff6ff !important;
@@ -678,7 +697,7 @@ def render_doc_table(rows, doc_type: str):
         st.info("មិនទាន់មានទិន្នន័យលិខិតក្នុងប្រភេទនេះទេ។")
         return
 
-    widths = [1.95, 1.45, 2.35, 1.55, 1.55, 0.95]
+    widths = [2.35, 1.35, 2.05, 1.45, 1.35, 1.05]
     headers = ["លេខលិខិត", "កាលបរិច្ឆេទ", "កម្មវត្ថុ", "អង្គភាពពាក់ព័ន្ធ", "កំណត់សម្គាល់", "សកម្មភាព"]
 
     st.markdown('<div class="tbl-head">', unsafe_allow_html=True)
