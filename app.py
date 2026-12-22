@@ -308,18 +308,6 @@ section.main > div.block-container {
     border: 1px solid #5eead4;
 }
 
-.doc-no-pill {
-    display: inline-block;
-    background: #eff6ff;
-    color: #0f3559;
-    border: 1px solid #bfdbfe;
-    border-radius: 6px;
-    padding: 2px 8px;
-    font-size: 12px;
-    font-weight: 700;
-    white-space: nowrap;
-}
-
 /* Metrics */
 [data-testid="stMetric"] {
     background: var(--card-bg) !important;
@@ -339,97 +327,6 @@ section.main > div.block-container {
     color: var(--navy-dark) !important;
     font-weight: 700 !important;
     line-height: 1.25 !important;
-}
-
-/* Compact Table Rows */
-.tbl-head {
-    background: #e2e8f0;
-    border-radius: 8px;
-    padding: 7px 10px;
-    margin-bottom: 6px;
-}
-.tbl-row-wrap [data-testid="stHorizontalBlock"] {
-    align-items: center !important;
-    min-height: 46px !important;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    padding: 5px 10px;
-    margin-bottom: 6px !important;
-}
-.tbl-head [data-testid="stHorizontalBlock"] {
-    align-items: center !important;
-    margin-bottom: 0 !important;
-}
-[data-testid="stHorizontalBlock"] [data-testid="column"] {
-    padding-left: 0.25rem !important;
-    padding-right: 0.25rem !important;
-    display: flex !important;
-    align-items: center !important;
-}
-.tbl-cell {
-    display: flex !important;
-    align-items: center !important;
-    width: 100%;
-    height: 32px;
-    font-size: 13px;
-    color: var(--text-main);
-    padding: 0 4px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    line-height: 1.4;
-}
-.tbl-head-cell {
-    font-size: 12.5px;
-    font-weight: 700;
-    color: var(--navy-dark);
-    padding: 2px 4px;
-    white-space: nowrap;
-}
-
-/* Uniform small action buttons inside table */
-.tbl-actions {
-    width: 100%;
-    display: flex;
-    justify-content: flex-end;
-}
-.tbl-actions [data-testid="stHorizontalBlock"] {
-    background: transparent !important;
-    border: none !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    min-height: 0 !important;
-    gap: 5px !important;
-    flex-wrap: nowrap !important;
-}
-.tbl-actions [data-testid="column"] {
-    padding: 0 !important;
-    width: auto !important;
-    flex: 0 0 auto !important;
-}
-.tbl-actions button,
-.tbl-actions [data-testid="stBaseButton-secondary"] {
-    width: 32px !important;
-    min-width: 32px !important;
-    max-width: 32px !important;
-    height: 32px !important;
-    min-height: 32px !important;
-    max-height: 32px !important;
-    padding: 0 !important;
-    border-radius: 7px !important;
-    font-size: 13px !important;
-    line-height: 1 !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    background-color: #f8fafc !important;
-    border: 1px solid #cbd5e1 !important;
-    color: #0f172a !important;
-}
-.tbl-actions button:hover {
-    background-color: #eff6ff !important;
-    border-color: #93c5fd !important;
 }
 
 /* Record Grid */
@@ -697,16 +594,10 @@ def render_doc_table(rows, doc_type: str):
         st.info("មិនទាន់មានទិន្នន័យលិខិតក្នុងប្រភេទនេះទេ។")
         return
 
-    widths = [2.35, 1.35, 2.05, 1.45, 1.35, 1.05]
-    headers = ["លេខលិខិត", "កាលបរិច្ឆេទ", "កម្មវត្ថុ", "អង្គភាពពាក់ព័ន្ធ", "កំណត់សម្គាល់", "សកម្មភាព"]
+    table_rows = []
+    options = []
+    record_map = {}
 
-    st.markdown('<div class="tbl-head">', unsafe_allow_html=True)
-    hcols = st.columns(widths)
-    for col, title in zip(hcols, headers):
-        col.markdown(f'<div class="tbl-head-cell">{title}</div>', unsafe_allow_html=True)
-    st.markdown("</div>", unsafe_allow_html=True)
-
-    st.markdown('<div class="tbl-row-wrap">', unsafe_allow_html=True)
     for idx, row in enumerate(records):
         rid = str(row.get("id") or row.get("record_id") or row.get("docNumber") or row.get("document_no") or idx)
         doc_no = clean_doc_number(row.get("docNumber") or row.get("document_no") or row.get("doc_no") or "")
@@ -715,24 +606,48 @@ def render_doc_table(rows, doc_type: str):
         unit = str(row.get("senderOrReceiver") or row.get("counterparty") or row.get("unit") or "—")
         note = str(row.get("notes") or row.get("note") or row.get("remarks") or "—")
 
-        c1, c2, c3, c4, c5, c6 = st.columns(widths)
-        c1.markdown(f'<div class="tbl-cell" title="{doc_no}"><span class="doc-no-pill">{doc_no}</span></div>', unsafe_allow_html=True)
-        c2.markdown(f'<div class="tbl-cell" title="{doc_date}">{doc_date}</div>', unsafe_allow_html=True)
-        c3.markdown(f'<div class="tbl-cell" title="{subject}">{subject}</div>', unsafe_allow_html=True)
-        c4.markdown(f'<div class="tbl-cell" title="{unit}">{unit}</div>', unsafe_allow_html=True)
-        c5.markdown(f'<div class="tbl-cell" title="{note}">{note}</div>', unsafe_allow_html=True)
+        table_rows.append({
+            "លេខលិខិត": doc_no,
+            "កាលបរិច្ឆេទ": doc_date,
+            "កម្មវត្ថុ": subject,
+            "អង្គភាពពាក់ព័ន្ធ": unit,
+            "កំណត់សម្គាល់": note,
+        })
+        label = f"{doc_no} — {subject[:40]}"
+        options.append(label)
+        record_map[label] = row
 
-        with c6:
-            st.markdown('<div class="tbl-actions">', unsafe_allow_html=True)
-            b1, b2 = st.columns(2)
-            with b1:
-                if st.button("✏️", key=f"edit_{doc_type}_{rid}_{idx}", help="កែប្រែ"):
-                    edit_dialog(row, doc_type)
-            with b2:
-                if st.button("🗑️", key=f"del_{doc_type}_{rid}_{idx}", help="លុប"):
-                    delete_dialog(row, doc_type)
-            st.markdown("</div>", unsafe_allow_html=True)
-    st.markdown("</div>", unsafe_allow_html=True)
+    df = pd.DataFrame(table_rows)
+    st.dataframe(
+        df,
+        use_container_width=True,
+        hide_index=True,
+        column_config={
+            "លេខលិខិត": st.column_config.TextColumn("លេខលិខិត", width="medium"),
+            "កាលបរិច្ឆេទ": st.column_config.TextColumn("កាលបរិច្ឆេទ", width="small"),
+            "កម្មវត្ថុ": st.column_config.TextColumn("កម្មវត្ថុ", width="large"),
+            "អង្គភាពពាក់ព័ន្ធ": st.column_config.TextColumn("អង្គភាពពាក់ព័ន្ធ", width="medium"),
+            "កំណត់សម្គាល់": st.column_config.TextColumn("កំណត់សម្គាល់", width="medium"),
+        },
+    )
+
+    c_sel, c_edit, c_del = st.columns([4.5, 1.0, 1.0])
+    with c_sel:
+        selected = st.selectbox(
+            "ជ្រើសរើសលិខិតដើម្បីកែប្រែ ឬលុប",
+            options=options,
+            key=f"sel_{doc_type}",
+            label_visibility="collapsed",
+        )
+    rec = record_map.get(selected)
+    with c_edit:
+        if st.button("✏️ កែប្រែ", key=f"btn_edit_{doc_type}", use_container_width=True):
+            if rec:
+                edit_dialog(rec, doc_type)
+    with c_del:
+        if st.button("🗑️ លុប", key=f"btn_del_{doc_type}", use_container_width=True):
+            if rec:
+                delete_dialog(rec, doc_type)
 
 
 def login():
