@@ -199,9 +199,9 @@ input, textarea, select {
 .block-container,
 [data-testid="stAppViewContainer"] .main .block-container,
 section.main > div.block-container {
-    padding-top: 2.3rem !important;
-    padding-bottom: 1.5rem !important;
-    max-width: 1180px !important;
+    padding-top: 2.1rem !important;
+    padding-bottom: 1.4rem !important;
+    max-width: 1200px !important;
 }
 
 /* Sidebar */
@@ -308,30 +308,6 @@ section.main > div.block-container {
     border: 1px solid #5eead4;
 }
 
-.status-pill {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 6px;
-    font-size: 11.5px;
-    font-weight: 700;
-    white-space: nowrap;
-}
-.status-confirmed {
-    background-color: #dcfce7;
-    color: #166534;
-    border: 1px solid #86efac;
-}
-.status-draft {
-    background-color: #fef3c7;
-    color: #92400e;
-    border: 1px solid #fcd34d;
-}
-.status-other {
-    background-color: #f1f5f9;
-    color: #334155;
-    border: 1px solid #cbd5e1;
-}
-
 .doc-no-pill {
     display: inline-block;
     background: #eff6ff;
@@ -369,21 +345,33 @@ section.main > div.block-container {
 .tbl-head {
     background: #e2e8f0;
     border-radius: 8px;
-    padding: 7px 6px;
-    margin-bottom: 4px;
+    padding: 6px 6px;
+    margin-bottom: 6px;
+}
+.tbl-row-wrap [data-testid="stHorizontalBlock"] {
+    align-items: center !important;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 4px 6px;
+    margin-bottom: 6px !important;
+}
+.tbl-head [data-testid="stHorizontalBlock"] {
+    align-items: center !important;
+    margin-bottom: 0 !important;
 }
 [data-testid="stHorizontalBlock"] [data-testid="column"] {
-    padding-left: 0.22rem !important;
-    padding-right: 0.22rem !important;
+    padding-left: 0.25rem !important;
+    padding-right: 0.25rem !important;
 }
 .tbl-cell {
     font-size: 13px;
     color: var(--text-main);
-    padding: 6px 4px;
+    padding: 2px 4px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    line-height: 1.45;
+    line-height: 1.4;
 }
 .tbl-head-cell {
     font-size: 12.5px;
@@ -393,13 +381,36 @@ section.main > div.block-container {
     white-space: nowrap;
 }
 
-/* Action buttons inside table */
-.tbl-actions .stButton > button {
-    padding: 2px 6px !important;
-    min-height: 30px !important;
-    height: 30px !important;
-    border-radius: 6px !important;
-    font-size: 12.5px !important;
+/* Uniform small action buttons inside table */
+.tbl-actions [data-testid="stHorizontalBlock"] {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    gap: 4px !important;
+    justify-content: flex-end !important;
+}
+.tbl-actions button,
+.tbl-actions [data-testid="stBaseButton-secondary"] {
+    width: 32px !important;
+    min-width: 32px !important;
+    max-width: 32px !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    max-height: 32px !important;
+    padding: 0 !important;
+    border-radius: 7px !important;
+    font-size: 13px !important;
+    line-height: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background-color: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+}
+.tbl-actions button:hover {
+    background-color: #eff6ff !important;
+    border-color: #93c5fd !important;
 }
 
 /* Record Grid */
@@ -507,16 +518,6 @@ def doc_badge_html(val):
     return f'<span class="doc-badge {cls}">{label}</span>'
 
 
-def status_pill_html(status_val):
-    s = str(status_val or "—").strip()
-    u = s.upper()
-    if u == "CONFIRMED":
-        return '<span class="status-pill status-confirmed">CONFIRMED</span>'
-    if u == "DRAFT":
-        return '<span class="status-pill status-draft">DRAFT</span>'
-    return f'<span class="status-pill status-other">{s}</span>'
-
-
 def normalize_draft(raw):
     if not isinstance(raw, dict):
         return {}
@@ -558,7 +559,7 @@ def build_excel_bytes(records):
     wb = openpyxl.Workbook()
     ws = wb.active
     ws.title = "បញ្ជីលិខិតចេញ-ចូល"
-    ws.append(["ល.រ", "Sheet", "ប្រភេទលិខិត", "លេខលិខិត", "កាលបរិច្ឆេទ", "កម្មវត្ថុ", "អង្គភាពពាក់ព័ន្ធ", "អ្នកបញ្ចូល", "ស្ថានភាព"])
+    ws.append(["ល.រ", "Sheet", "ប្រភេទលិខិត", "លេខលិខិត", "កាលបរិច្ឆេទ", "កម្មវត្ថុ", "អង្គភាពពាក់ព័ន្ធ", "អ្នកបញ្ចូល"])
     for idx, r in enumerate(records, start=1):
         ws.append([
             idx,
@@ -569,7 +570,6 @@ def build_excel_bytes(records):
             str(r.get("subject") or "—"),
             str(r.get("senderOrReceiver") or r.get("counterparty") or "—"),
             str(r.get("createdBy") or r.get("created_by") or "—"),
-            str(r.get("status") or "—"),
         ])
     buf = io.BytesIO()
     wb.save(buf)
@@ -591,7 +591,7 @@ def build_word_bytes(records, outgoing_count, incoming_count, keyword=""):
     if keyword:
         summary += f" | ពាក្យស្វែងរក៖ {keyword}"
     doc.add_paragraph(summary)
-    headers = ["ល.រ", "ប្រភេទ", "លេខលិខិត", "កាលបរិច្ឆេទ", "កម្មវត្ថុ", "អង្គភាពពាក់ព័ន្ធ", "ស្ថានភាព"]
+    headers = ["ល.រ", "ប្រភេទ", "លេខលិខិត", "កាលបរិច្ឆេទ", "កម្មវត្ថុ", "អង្គភាពពាក់ព័ន្ធ"]
     table = doc.add_table(rows=1, cols=len(headers))
     table.style = "Table Grid"
     for i, h in enumerate(headers):
@@ -604,7 +604,6 @@ def build_word_bytes(records, outgoing_count, incoming_count, keyword=""):
         cells[3].text = format_date_display(r.get("docDate") or r.get("date") or "")
         cells[4].text = str(r.get("subject") or "—")
         cells[5].text = str(r.get("senderOrReceiver") or r.get("counterparty") or "—")
-        cells[6].text = str(r.get("status") or "—")
     buf = io.BytesIO()
     doc.save(buf)
     buf.seek(0)
@@ -622,13 +621,12 @@ def trigger_popup_pdf_report(records, outgoing_count, incoming_count, keyword=""
         subj = str(r.get("subject") or "—").replace("<", "&lt;")
         cp = str(r.get("senderOrReceiver") or r.get("counterparty") or "—").replace("<", "&lt;")
         by = str(r.get("createdBy") or r.get("created_by") or "—").replace("<", "&lt;")
-        status = str(r.get("status") or "—").replace("<", "&lt;")
-        rows_html.append(f"<tr><td>{to_khmer_digits(idx)}</td><td>{doc_t}</td><td>{doc_no}</td><td>{d_str}</td><td>{subj}</td><td>{cp}</td><td>{by}</td><td>{status}</td></tr>")
-    tbody_content = "".join(rows_html) if rows_html else '<tr><td colspan="8" style="text-align:center;">មិនមានទិន្នន័យ</td></tr>'
+        rows_html.append(f"<tr><td>{to_khmer_digits(idx)}</td><td>{doc_t}</td><td>{doc_no}</td><td>{d_str}</td><td>{subj}</td><td>{cp}</td><td>{by}</td></tr>")
+    tbody_content = "".join(rows_html) if rows_html else '<tr><td colspan="7" style="text-align:center;">មិនមានទិន្នន័យ</td></tr>'
     html_doc = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><title>របាយការណ៍</title>
 <style>body{{font-family:"Kantumruy Pro",sans-serif;margin:24px;color:#0f172a;}}h2{{color:#0f3559;}}table{{width:100%;border-collapse:collapse;font-size:12px;}}th,td{{border:1px solid #cbd5e1;padding:6px;}}th{{background:#eff6ff;color:#0f3559;}}@media print{{.no-print{{display:none;}}}}</style></head>
 <body><div class="no-print"><button onclick="window.print()">🖨️ បោះពុម្ព / PDF</button></div><h2>របាយការណ៍បញ្ជីលិខិតចេញ-ចូល</h2><div>{today_disp} · {filter_note} · ចេញ: {outgoing_count} · ចូល: {incoming_count} · សរុប: {len(records)}</div><br>
-<table><thead><tr><th>ល.រ</th><th>ប្រភេទ</th><th>លេខលិខិត</th><th>កាលបរិច្ឆេទ</th><th>កម្មវត្ថុ</th><th>អង្គភាព</th><th>អ្នកបញ្ចូល</th><th>ស្ថានភាព</th></tr></thead><tbody>{tbody_content}</tbody></table>
+<table><thead><tr><th>ល.រ</th><th>ប្រភេទ</th><th>លេខលិខិត</th><th>កាលបរិច្ឆេទ</th><th>កម្មវត្ថុ</th><th>អង្គភាព</th><th>អ្នកបញ្ចូល</th></tr></thead><tbody>{tbody_content}</tbody></table>
 <script>window.onload=()=>setTimeout(()=>window.print(),200);</script></body></html>"""
     escaped_html = html_doc.replace("\\", "\\\\").replace("`", "\\`").replace("</script>", "<\\/script>")
     components.html(f"""<script>(function(){{const b=new Blob([`{escaped_html}`],{{type:'text/html;charset=utf-8'}});const u=URL.createObjectURL(b);const w=window.open(u,'_blank','width=960,height=720');if(!w)alert('សូមអនុញ្ញាត Pop-up');}})();</script>""", height=1, width=1)
@@ -650,11 +648,10 @@ def edit_dialog(record: dict, doc_type: str):
         new_subject = st.text_area("កម្មវត្ថុ", value=str(subject), height=80)
         new_unit = st.text_input("អង្គភាពពាក់ព័ន្ធ", value=str(unit))
         new_note = st.text_area("កំណត់សម្គាល់", value=str(note), height=70)
-        new_status = st.text_input("ស្ថានភាព", value=str(status))
         if st.form_submit_button("💾 រក្សាទុកការកែប្រែ", type="primary"):
             api("updateRecord", username=st.session_state.user, doc_type=doc_type, docType=doc_type, id=rid, record_id=rid,
                 docNumber=clean_doc_number(new_doc_no), docDate=new_doc_date.strip(), subject=new_subject.strip(),
-                senderOrReceiver=new_unit.strip(), notes=new_note.strip(), status=new_status.strip())
+                senderOrReceiver=new_unit.strip(), notes=new_note.strip(), status=status)
             st.success("បានកែប្រែដោយជោគជ័យ!")
             st.rerun()
 
@@ -681,8 +678,8 @@ def render_doc_table(rows, doc_type: str):
         st.info("មិនទាន់មានទិន្នន័យលិខិតក្នុងប្រភេទនេះទេ។")
         return
 
-    widths = [1.5, 1.35, 2.0, 1.4, 1.35, 1.25, 1.05]
-    headers = ["លេខលិខិត", "កាលបរិច្ឆេទ", "កម្មវត្ថុ", "អង្គភាពពាក់ព័ន្ធ", "កំណត់សម្គាល់", "ស្ថានភាព", "សកម្មភាព"]
+    widths = [1.95, 1.45, 2.35, 1.55, 1.55, 0.95]
+    headers = ["លេខលិខិត", "កាលបរិច្ឆេទ", "កម្មវត្ថុ", "អង្គភាពពាក់ព័ន្ធ", "កំណត់សម្គាល់", "សកម្មភាព"]
 
     st.markdown('<div class="tbl-head">', unsafe_allow_html=True)
     hcols = st.columns(widths)
@@ -690,6 +687,7 @@ def render_doc_table(rows, doc_type: str):
         col.markdown(f'<div class="tbl-head-cell">{title}</div>', unsafe_allow_html=True)
     st.markdown("</div>", unsafe_allow_html=True)
 
+    st.markdown('<div class="tbl-row-wrap">', unsafe_allow_html=True)
     for idx, row in enumerate(records):
         rid = str(row.get("id") or row.get("record_id") or row.get("docNumber") or row.get("document_no") or idx)
         doc_no = clean_doc_number(row.get("docNumber") or row.get("document_no") or row.get("doc_no") or "")
@@ -697,17 +695,15 @@ def render_doc_table(rows, doc_type: str):
         subject = str(row.get("subject") or "—")
         unit = str(row.get("senderOrReceiver") or row.get("counterparty") or row.get("unit") or "—")
         note = str(row.get("notes") or row.get("note") or row.get("remarks") or "—")
-        status = str(row.get("status") or "—")
 
-        c1, c2, c3, c4, c5, c6, c7 = st.columns(widths)
-        c1.markdown(f'<div class="tbl-cell"><span class="doc-no-pill">{doc_no}</span></div>', unsafe_allow_html=True)
-        c2.markdown(f'<div class="tbl-cell">{doc_date}</div>', unsafe_allow_html=True)
+        c1, c2, c3, c4, c5, c6 = st.columns(widths)
+        c1.markdown(f'<div class="tbl-cell" title="{doc_no}"><span class="doc-no-pill">{doc_no}</span></div>', unsafe_allow_html=True)
+        c2.markdown(f'<div class="tbl-cell" title="{doc_date}">{doc_date}</div>', unsafe_allow_html=True)
         c3.markdown(f'<div class="tbl-cell" title="{subject}">{subject}</div>', unsafe_allow_html=True)
         c4.markdown(f'<div class="tbl-cell" title="{unit}">{unit}</div>', unsafe_allow_html=True)
         c5.markdown(f'<div class="tbl-cell" title="{note}">{note}</div>', unsafe_allow_html=True)
-        c6.markdown(f'<div class="tbl-cell">{status_pill_html(status)}</div>', unsafe_allow_html=True)
 
-        with c7:
+        with c6:
             st.markdown('<div class="tbl-actions">', unsafe_allow_html=True)
             b1, b2 = st.columns(2)
             with b1:
@@ -717,6 +713,7 @@ def render_doc_table(rows, doc_type: str):
                 if st.button("🗑️", key=f"del_{doc_type}_{rid}_{idx}", help="លុប"):
                     delete_dialog(row, doc_type)
             st.markdown("</div>", unsafe_allow_html=True)
+    st.markdown("</div>", unsafe_allow_html=True)
 
 
 def login():
