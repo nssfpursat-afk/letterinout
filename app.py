@@ -369,6 +369,16 @@ section.main > div.block-container {
     display: none !important;
 }
 
+/* Inline Filter Form Buttons */
+[data-testid="stForm"] [data-testid="stFormSubmitButton"] > button {
+    min-height: 38px !important;
+    height: 38px !important;
+    padding: 0 10px !important;
+    white-space: nowrap !important;
+    font-size: 13px !important;
+    border-radius: 8px !important;
+}
+
 iframe[title="streamlit_components_v1.components_html"] {
     display: none !important;
 }
@@ -623,11 +633,11 @@ def render_doc_table(rows, doc_type: str):
         use_container_width=True,
         hide_index=True,
         column_config={
-            "លេខលិខិត": st.column_config.TextColumn("លេខលិខិត", width="medium"),
-            "កាលបរិច្ឆេទ": st.column_config.TextColumn("កាលបរិច្ឆេទ", width="small"),
-            "កម្មវត្ថុ": st.column_config.TextColumn("កម្មវត្ថុ", width="large"),
-            "អង្គភាពពាក់ព័ន្ធ": st.column_config.TextColumn("អង្គភាពពាក់ព័ន្ធ", width="medium"),
-            "កំណត់សម្គាល់": st.column_config.TextColumn("កំណត់សម្គាល់", width="medium"),
+            "លេខលិខិត": st.column_config.TextColumn("លេខលិខិត", width=180),
+            "កាលបរិច្ឆេទ": st.column_config.TextColumn("កាលបរិច្ឆេទ", width=130),
+            "កម្មវត្ថុ": st.column_config.TextColumn("កម្មវត្ថុ", width=260),
+            "អង្គភាពពាក់ព័ន្ធ": st.column_config.TextColumn("អង្គភាពពាក់ព័ន្ធ", width=160),
+            "កំណត់សម្គាល់": st.column_config.TextColumn("កំណត់សម្គាល់", width=160),
         },
     )
 
@@ -839,12 +849,15 @@ def admin_page():
 
         v = st.session_state.admin_form_ver
         with st.form("admin_search_form", clear_on_submit=False):
-            col_search, col_from, col_to = st.columns([2.2, 1, 1])
+            col_search, col_from, col_to, col_find, col_clear = st.columns(
+                [3.4, 1.35, 1.35, 0.72, 0.72],
+                vertical_alignment="bottom",
+            )
             with col_search:
                 f_keyword = st.text_input(
-                    "ស្វែងរកតាមលេខលិខិត កម្មវត្ថុ ឬអង្គភាព",
+                    "ស្វែងរក",
                     value=st.session_state.admin_filters["keyword"],
-                    placeholder="វាយពាក្យគន្លឹះដើម្បីស្វែងរក...",
+                    placeholder="លេខលិខិត, កម្មវត្ថុ, អង្គភាព...",
                     key=f"admin_kw_{v}",
                 )
             with col_from:
@@ -861,12 +874,10 @@ def admin_page():
                     format="DD-MM-YYYY",
                     key=f"admin_end_{v}",
                 )
-
-            b_search, b_clear, _ = st.columns([1.0, 1.0, 2.4])
-            with b_search:
-                submitted = st.form_submit_button("🔍 ស្វែងរក", type="primary", use_container_width=True)
-            with b_clear:
-                cleared = st.form_submit_button("🧹 សម្អាត", use_container_width=True)
+            with col_find:
+                submitted = st.form_submit_button("🔍", type="primary", use_container_width=True, help="ស្វែងរក")
+            with col_clear:
+                cleared = st.form_submit_button("🧹", use_container_width=True, help="សម្អាត")
 
         if submitted:
             if f_start and f_end and f_start > f_end:
@@ -920,84 +931,4 @@ def admin_page():
         outgoing_rows = [r for r in records if normalize_doc_code(r.get("docType") or r.get("doc_type")) == "OUTGOING"]
         incoming_rows = [r for r in records if normalize_doc_code(r.get("docType") or r.get("doc_type")) == "INCOMING"]
 
-        m1, m2, m3, m_save = st.columns([1.0, 1.0, 1.0, 0.32])
-        m1.metric("លិខិតចេញ (Outgoing)", len(outgoing_rows))
-        m2.metric("លិខិតចូល (Incoming)", len(incoming_rows))
-        m3.metric("សរុបទាំងអស់", len(records))
-        with m_save:
-            st.markdown('<div class="compact-save-popover" style="padding-top: 4px;">', unsafe_allow_html=True)
-            with st.popover("💾", help="រក្សាទុក / នាំចេញរបាយការណ៍"):
-                if st.button("📄 PDF", use_container_width=True, key="pop_export_pdf"):
-                    st.session_state.trigger_pdf_once = True
-                    st.rerun()
-                try:
-                    st.download_button(
-                        "📝 Word",
-                        build_word_bytes(records, len(outgoing_rows), len(incoming_rows), keyword),
-                        file_name=f"document_report_{date.today().isoformat()}.docx",
-                        mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                        use_container_width=True,
-                        key="pop_export_word",
-                    )
-                except ModuleNotFoundError:
-                    st.caption("ខ្វះ python-docx")
-                try:
-                    st.download_button(
-                        "📊 Excel",
-                        build_excel_bytes(records),
-                        file_name=f"document_report_{date.today().isoformat()}.xlsx",
-                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                        use_container_width=True,
-                        key="pop_export_excel",
-                    )
-                except ModuleNotFoundError:
-                    st.caption("ខ្វះ openpyxl")
-            st.markdown("</div>", unsafe_allow_html=True)
-
-        if st.session_state.pop("trigger_pdf_once", False):
-            trigger_popup_pdf_report(records, len(outgoing_rows), len(incoming_rows), keyword)
-
-        sub_out, sub_in = st.tabs([f"📤 លិខិតចេញ ({len(outgoing_rows)})", f"📥 លិខិតចូល ({len(incoming_rows)})"])
-        with sub_out:
-            render_doc_table(outgoing_rows, doc_type="outgoing")
-        with sub_in:
-            render_doc_table(incoming_rows, doc_type="incoming")
-
-    with t3:
-        corr_res = api("listCorrections")
-        items = corr_res.get("corrections") or corr_res.get("data") or []
-        pending = [x for x in items if str(x.get("status", "")).lower() == "pending"]
-        if not pending:
-            st.info("មិនមានសំណើកំពុងរង់ចាំ។")
-        for x in pending:
-            cid = str(x.get("correction_id") or x.get("requestId") or "")
-            with st.expander(f'{clean_doc_number(x.get("document_no") or x.get("docNumber") or "")} — {x.get("requested_by") or x.get("requestedBy") or "—"}'):
-                st.write("ចំណុចត្រូវកែ៖", x.get("field") or "—")
-                st.write("តម្លៃថ្មី៖", x.get("requested_value") or x.get("proposedChanges") or "—")
-                st.write("មូលហេតុ៖", x.get("reason") or "—")
-                with st.form("corr_" + cid):
-                    replacement = st.text_input("តម្លៃដែល Admin អនុម័ត", x.get("requested_value") or x.get("proposedChanges") or "")
-                    decision = st.radio("លទ្ធផល", ["Approved", "Rejected"], horizontal=True)
-                    if st.form_submit_button("ដោះស្រាយ", type="primary"):
-                        api("resolveCorrection", correction_id=cid, username=st.session_state.user, decision=decision, replacement=replacement)
-                        st.rerun()
-
-
-restore_auth_from_query()
-
-if "user" not in st.session_state:
-    login()
-else:
-    with st.sidebar:
-        st.markdown("## 📘 ប្រព័ន្ធលិខិត")
-        st.write("អ្នកប្រើ៖ " + st.session_state.user)
-        st.write("តួនាទី៖ " + ("Admin" if st.session_state.role == "admin" else "Staff"))
-        st.divider()
-        if st.button("🏠 ទំព័រដើម", use_container_width=True, key="sidebar_home_btn"):
-            st.session_state.draft = None
-            st.session_state.editing = False
-            st.rerun()
-        if st.button("ចាកចេញ", use_container_width=True, key="sidebar_logout_btn"):
-            clear_persisted_auth()
-            st.rerun()
-    admin_page() if st.session_state.role == "admin" else staff_page()
+        m1,
