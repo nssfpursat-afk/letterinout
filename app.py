@@ -694,6 +694,20 @@ def _render_edit_fields(d, is_outgoing):
 
 
 def staff_page():
+    def send_telegram_notify(text: str):
+    tg = st.secrets.get("telegram", {})
+    token = tg.get("bot_token")
+    chat_id = tg.get("chat_id")
+    if not token or not chat_id:
+        return
+    try:
+        requests.post(
+            f"https://api.telegram.org/bot{token}/sendMessage",
+            json={"chat_id": chat_id, "text": text, "parse_mode": "HTML"},
+            timeout=10,
+        )
+    except Exception:
+        pass
     st.markdown('<div class="doc-title">ស្នើសុំលេខលិខិតចេញ/ចុះបញ្ជីលិខិតចូល</div>', unsafe_allow_html=True)
     if "draft" not in st.session_state:
         st.session_state.draft = None
