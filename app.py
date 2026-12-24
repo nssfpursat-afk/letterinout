@@ -122,20 +122,28 @@ def format_date_display(val):
     return f"{d.day:02d}-{EN_MONTHS_SHORT[d.month]}-{d.year}"
 
 
-def send_telegram_notify(text: str):
+def send_telegram_notify(text: str, return_detail: bool = False):
     tg = st.secrets.get("telegram", {})
     token = str(tg.get("bot_token") or "").strip()
     chat_id = str(tg.get("chat_id") or "").strip()
     if not token or not chat_id:
-        return
+        err = "ខ្វះ [telegram] bot_token ឬ chat_id ក្នុង Streamlit Secrets។"
+        return (False, err) if return_detail else None
     try:
-        requests.post(
+        resp = requests.post(
             f"https://api.telegram.org/bot{token}/sendMessage",
             json={"chat_id": chat_id, "text": text, "parse_mode": "HTML"},
             timeout=10,
         )
-    except Exception:
-        pass
+        resp.raise_for_status()
+        data = resp.json()
+        if not data.get("ok"):
+            err = data.get("description") or "Telegram API បដិសេធការផ្ញើសារ។"
+            return (False, err) if return_detail else None
+        return (True, "ផ្ញើសារ Telegram បានជោគជ័យ!") if return_detail else None
+    except Exception as e:
+        err = f"បរាជ័យក្នុងការផ្ញើ៖ {e}"
+        return (False, err) if return_detail else None
 
 
 def format_record_telegram_message(rec: dict, is_outgoing: bool) -> str:
@@ -877,6 +885,25 @@ def admin_page():
                     api("saveSettings", username=st.session_state.user, ORG_SUFFIX=prefix.strip(), CURRENT_YEAR=str(year).strip(),
                         OUTGOING_COUNTER=int(out), INCOMING_COUNTER=int(inc))
                     st.success("បានរក្សាទុកការកំណត់រួចរាល់។")
+
+        with st.container(border=True):
+            st.markdown("**📲 ការជូនដំណឹង Telegram**")
+            tg_cfg = st.secrets.get("telegram", {})
+            has_tg = bool(str(tg_cfg.get("bot_token") or "").strip() and str(tg_cfg.get("chat_id") or "").strip())
+            st.caption("ស្ថានភាព Secrets៖ " + ("បានកំណត់ `[telegram]` រួចរាល់" if has_tg else "មិនទាន់បានកំណត់ `[telegram]`"))
+            if st.button("📲 សាកល្បងផ្ញើសារ Telegram", key="btn_test_telegram"):
+                now_str = datetime.now().strftime("%d-%b-%Y %H:%M:%S")
+                test_msg = (
+                    "<b>🔔 សាកល្បងជូនដំណឹង Telegram</b>\n"
+                    f"• ប្រព័ន្ធ៖ ប្រព័ន្ធកត់ត្រាលិខិតចេញ-ចូល\n"
+                    f"• អ្នកសាកល្បង៖ {html.escape(st.session_state.user)}\n"
+                    f"• ពេលវេលា៖ {html.escape(now_str)}"
+                )
+                ok, detail = send_telegram_notify(test_msg, return_detail=True)
+                if ok:
+                    st.success(detail)
+                else:
+                    st.error(detail)
 
     with t2:
         if "admin_filters" not in st.session_state:
