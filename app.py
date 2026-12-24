@@ -6,7 +6,6 @@ import re
 import pandas as pd
 import requests
 import streamlit as st
-from datetime import date
 import streamlit.components.v1 as components
 
 st.set_page_config(
@@ -14,29 +13,6 @@ st.set_page_config(
     page_icon="📘",
     layout="wide",
 )
-
-# បែងចែកជា ៣ ជួរឈរ (Columns) ដោយជួរទី១ ទូលាយជាងគេបន្តិច
-col_search, col_from, col_to = st.columns([2, 1, 1])
-
-with col_search:
-    search_query = st.text_input(
-        "ស្វែងរកតាមលេខលិខិត កម្មវត្ថុ ឬអង្គភាព",
-        placeholder="វាយពាក្យគន្លឹះដើម្បីស្វែងរក..."
-    )
-
-with col_from:
-    start_date = st.date_input(
-        "ពីថ្ងៃទី",
-        value=None, # ដាក់ None ដើម្បីកុំឱ្យវាច្រោះទិន្នន័យបាត់ពេលមិនទាន់រើស
-        format="DD-MM-YYYY"
-    )
-
-with col_to:
-    end_date = st.date_input(
-        "ដល់ថ្ងៃទី",
-        value=None,
-        format="DD-MM-YYYY"
-    )
 
 EN_MONTHS_SHORT = {
     1: "Jan", 2: "Feb", 3: "Mar", 4: "Apr", 5: "May", 6: "Jun",
@@ -852,9 +828,44 @@ def admin_page():
                     st.success("បានរក្សាទុកការកំណត់រួចរាល់។")
 
     with t2:
-        keyword = st.text_input("ស្វែងរកតាមលេខលិខិត កម្មវត្ថុ ឬអង្គភាព", placeholder="វាយពាក្យគន្លឹះដើម្បីស្វែងរក...")
+        col_search, col_from, col_to = st.columns([2, 1, 1])
+        with col_search:
+            keyword = st.text_input(
+                "ស្វែងរកតាមលេខលិខិត កម្មវត្ថុ ឬអង្គភាព",
+                placeholder="វាយពាក្យគន្លឹះដើម្បីស្វែងរក...",
+                key="admin_keyword",
+            )
+        with col_from:
+            start_date = st.date_input(
+                "ពីថ្ងៃទី",
+                value=None,
+                format="DD-MM-YYYY",
+                key="admin_start_date",
+            )
+        with col_to:
+            end_date = st.date_input(
+                "ដល់ថ្ងៃទី",
+                value=None,
+                format="DD-MM-YYYY",
+                key="admin_end_date",
+            )
+
         rec_res = api("listRecords", keyword=keyword.strip())
         records = rec_res.get("records") or rec_res.get("data") or []
+
+        if start_date or end_date:
+            filtered = []
+            for r in records:
+                d = _parse_date_safe(r.get("docDate") or r.get("date") or r.get("doc_date"))
+                if d is None:
+                    continue
+                if start_date and d < start_date:
+                    continue
+                if end_date and d > end_date:
+                    continue
+                filtered.append(r)
+            records = filtered
+
         outgoing_rows = [r for r in records if normalize_doc_code(r.get("docType") or r.get("doc_type")) == "OUTGOING"]
         incoming_rows = [r for r in records if normalize_doc_code(r.get("docType") or r.get("doc_type")) == "INCOMING"]
 
