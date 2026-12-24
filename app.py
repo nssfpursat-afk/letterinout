@@ -1,6 +1,7 @@
 from datetime import date, datetime
 import hashlib
 import hmac
+import html
 import io
 import re
 import pandas as pd
@@ -119,6 +120,44 @@ def format_date_display(val):
             s = s.split("(", 1)[0].strip()
         return s
     return f"{d.day:02d}-{EN_MONTHS_SHORT[d.month]}-{d.year}"
+
+
+def send_telegram_notify(text: str):
+    tg = st.secrets.get("telegram", {})
+    token = str(tg.get("bot_token") or "").strip()
+    chat_id = str(tg.get("chat_id") or "").strip()
+    if not token or not chat_id:
+        return
+    try:
+        requests.post(
+            f"https://api.telegram.org/bot{token}/sendMessage",
+            json={"chat_id": chat_id, "text": text, "parse_mode": "HTML"},
+            timeout=10,
+        )
+    except Exception:
+        pass
+
+
+def format_record_telegram_message(rec: dict, is_outgoing: bool) -> str:
+    doc_label = "📤 លិខិតចេញ (Outgoing)" if is_outgoing else "📥 លិខិតចូល (Incoming)"
+    cp_label = "កន្លែងទទួល" if is_outgoing else "អង្គភាពផ្ញើ"
+    doc_no = html.escape(clean_doc_number(rec.get("document_no") or rec.get("docNumber") or ""))
+    doc_date = html.escape(format_date_display(rec.get("date") or rec.get("docDate") or ""))
+    subject = html.escape(str(rec.get("subject") or "—"))
+    cp = html.escape(str(rec.get("counterparty") or rec.get("senderOrReceiver") or "—"))
+    resp = html.escape(str(rec.get("responsible") or "—"))
+    notes = html.escape(str(rec.get("notes") or "—"))
+    by = html.escape(str(rec.get("created_by") or st.session_state.get("user") or "—"))
+    return (
+        f"<b>{doc_label}</b>\n"
+        f"• លេខលិខិត៖ <b>{doc_no}</b>\n"
+        f"• កាលបរិច្ឆេទ៖ {doc_date}\n"
+        f"• កម្មវត្ថុ៖ {subject}\n"
+        f"• {cp_label}៖ {cp}\n"
+        f"• ម្ចាស់លិខិត៖ {resp}\n"
+        f"• កំណត់សម្គាល់៖ {notes}\n"
+        f"• អ្នកបញ្ចូល៖ {by}"
+    )
 
 
 st.markdown(
@@ -694,20 +733,6 @@ def _render_edit_fields(d, is_outgoing):
 
 
 def staff_page():
-    def send_telegram_notify(text: str):
-    tg = st.secrets.get("telegram", {})
-    token = tg.get("bot_token")
-    chat_id = tg.get("chat_id")
-    if not token or not chat_id:
-        return
-    try:
-        requests.post(
-            f"https://api.telegram.org/bot{token}/sendMessage",
-            json={"chat_id": chat_id, "text": text, "parse_mode": "HTML"},
-            timeout=10,
-        )
-    except Exception:
-        pass
     st.markdown('<div class="doc-title">ស្នើសុំលេខលិខិតចេញ/ចុះបញ្ជីលិខិតចូល</div>', unsafe_allow_html=True)
     if "draft" not in st.session_state:
         st.session_state.draft = None
@@ -744,6 +769,7 @@ def staff_page():
                 rec.setdefault("notes", d.get("notes", ""))
                 rec.setdefault("created_by", d.get("created_by", st.session_state.user))
                 rec["target_sheet"] = rec.get("targetSheet") or ("Outgoing" if is_out_draft else "Incoming")
+                send_telegram_notify(format_record_telegram_message(rec, is_outgoing=is_out_draft))
                 st.session_state.last_confirmed = rec
                 st.session_state.draft = None
                 st.session_state.editing = False
@@ -826,6 +852,7 @@ def staff_page():
                     rec.setdefault("notes", notes.strip())
                     rec.setdefault("created_by", st.session_state.user)
                     rec["target_sheet"] = rec.get("targetSheet") or "Incoming"
+                    send_telegram_notify(format_record_telegram_message(rec, is_outgoing=False))
                     st.session_state.last_confirmed = rec
                     st.rerun()
 
