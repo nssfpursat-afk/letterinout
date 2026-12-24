@@ -6,6 +6,7 @@ import re
 import pandas as pd
 import requests
 import streamlit as st
+from datetime import date
 import streamlit.components.v1 as components
 
 st.set_page_config(
@@ -13,6 +14,29 @@ st.set_page_config(
     page_icon="📘",
     layout="wide",
 )
+
+# បែងចែកជា ៣ ជួរឈរ (Columns) ដោយជួរទី១ ទូលាយជាងគេបន្តិច
+col_search, col_from, col_to = st.columns([2, 1, 1])
+
+with col_search:
+    search_query = st.text_input(
+        "ស្វែងរកតាមលេខលិខិត កម្មវត្ថុ ឬអង្គភាព",
+        placeholder="វាយពាក្យគន្លឹះដើម្បីស្វែងរក..."
+    )
+
+with col_from:
+    start_date = st.date_input(
+        "ពីថ្ងៃទី",
+        value=None, # ដាក់ None ដើម្បីកុំឱ្យវាច្រោះទិន្នន័យបាត់ពេលមិនទាន់រើស
+        format="DD-MM-YYYY"
+    )
+
+with col_to:
+    end_date = st.date_input(
+        "ដល់ថ្ងៃទី",
+        value=None,
+        format="DD-MM-YYYY"
+    )
 
 EN_MONTHS_SHORT = {
     1: "Jan", 2: "Feb", 3: "Mar", 4: "Apr", 5: "May", 6: "Jun",
