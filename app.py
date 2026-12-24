@@ -875,9 +875,9 @@ def admin_page():
                     key=f"admin_end_{v}",
                 )
             with col_find:
-                submitted = st.form_submit_button("🔍", type="primary", use_container_width=True, help="ស្វែងរក")
+                submitted = st.form_submit_button("ស្វែងរក", type="primary", use_container_width=True, help="ស្វែងរក")
             with col_clear:
-                cleared = st.form_submit_button("🧹", use_container_width=True, help="សម្អាត")
+                cleared = st.form_submit_button("សម្អាត", use_container_width=True, help="សម្អាត")
 
         if submitted:
             if f_start and f_end and f_start > f_end:
