@@ -52,7 +52,7 @@ def set_persisted_auth(username: str, role: str):
 
 
 def clear_persisted_auth():
-    for k in ["user", "role", "draft", "editing", "last_confirmed", "trigger_pdf_once"]:
+    for k in ["user", "role", "draft", "editing", "last_confirmed", "trigger_pdf_once", "admin_filters", "admin_form_ver"]:
         st.session_state.pop(k, None)
     for qp in ["u", "r", "s"]:
         if qp in st.query_params:
@@ -828,29 +828,80 @@ def admin_page():
                     st.success("បានរក្សាទុកការកំណត់រួចរាល់។")
 
     with t2:
-        col_search, col_from, col_to = st.columns([2, 1, 1])
-        with col_search:
-            keyword = st.text_input(
-                "ស្វែងរកតាមលេខលិខិត កម្មវត្ថុ ឬអង្គភាព",
-                placeholder="វាយពាក្យគន្លឹះដើម្បីស្វែងរក...",
-                key="admin_keyword",
-            )
-        with col_from:
-            start_date = st.date_input(
-                "ពីថ្ងៃទី",
-                value=None,
-                format="DD-MM-YYYY",
-                key="admin_start_date",
-            )
-        with col_to:
-            end_date = st.date_input(
-                "ដល់ថ្ងៃទី",
-                value=None,
-                format="DD-MM-YYYY",
-                key="admin_end_date",
-            )
+        if "admin_filters" not in st.session_state:
+            st.session_state.admin_filters = {
+                "keyword": "",
+                "start_date": None,
+                "end_date": None,
+            }
+        if "admin_form_ver" not in st.session_state:
+            st.session_state.admin_form_ver = 0
 
-        rec_res = api("listRecords", keyword=keyword.strip())
+        v = st.session_state.admin_form_ver
+        with st.form("admin_search_form", clear_on_submit=False):
+            col_search, col_from, col_to = st.columns([2.2, 1, 1])
+            with col_search:
+                f_keyword = st.text_input(
+                    "ស្វែងរកតាមលេខលិខិត កម្មវត្ថុ ឬអង្គភាព",
+                    value=st.session_state.admin_filters["keyword"],
+                    placeholder="វាយពាក្យគន្លឹះដើម្បីស្វែងរក...",
+                    key=f"admin_kw_{v}",
+                )
+            with col_from:
+                f_start = st.date_input(
+                    "ពីថ្ងៃទី",
+                    value=st.session_state.admin_filters["start_date"],
+                    format="DD-MM-YYYY",
+                    key=f"admin_start_{v}",
+                )
+            with col_to:
+                f_end = st.date_input(
+                    "ដល់ថ្ងៃទី",
+                    value=st.session_state.admin_filters["end_date"],
+                    format="DD-MM-YYYY",
+                    key=f"admin_end_{v}",
+                )
+
+            b_search, b_clear, _ = st.columns([1.0, 1.0, 2.4])
+            with b_search:
+                submitted = st.form_submit_button("🔍 ស្វែងរក", type="primary", use_container_width=True)
+            with b_clear:
+                cleared = st.form_submit_button("🧹 សម្អាត", use_container_width=True)
+
+        if submitted:
+            if f_start and f_end and f_start > f_end:
+                st.warning("កាលបរិច្ឆេទ «ពីថ្ងៃទី» ធំជាង «ដល់ថ្ងៃទី»។")
+            st.session_state.admin_filters = {
+                "keyword": f_keyword.strip(),
+                "start_date": f_start,
+                "end_date": f_end,
+            }
+            st.rerun()
+
+        if cleared:
+            st.session_state.admin_filters = {
+                "keyword": "",
+                "start_date": None,
+                "end_date": None,
+            }
+            st.session_state.admin_form_ver += 1
+            st.rerun()
+
+        active = st.session_state.admin_filters
+        keyword = active["keyword"]
+        start_date = active["start_date"]
+        end_date = active["end_date"]
+
+        filter_parts = []
+        if keyword:
+            filter_parts.append(f"ពាក្យគន្លឹះ៖ «{keyword}»")
+        if start_date:
+            filter_parts.append(f"ពីថ្ងៃទី៖ {format_date_display(start_date)}")
+        if end_date:
+            filter_parts.append(f"ដល់ថ្ងៃទី៖ {format_date_display(end_date)}")
+        st.caption("កំពុងបង្ហាញ៖ " + (" · ".join(filter_parts) if filter_parts else "បញ្ជីទាំងអស់"))
+
+        rec_res = api("listRecords", keyword=keyword)
         records = rec_res.get("records") or rec_res.get("data") or []
 
         if start_date or end_date:
@@ -880,21 +931,31 @@ def admin_page():
                     st.session_state.trigger_pdf_once = True
                     st.rerun()
                 try:
-                    st.download_button("📝 Word", build_word_bytes(records, len(outgoing_rows), len(incoming_rows), keyword.strip()),
+                    st.download_button(
+                        "📝 Word",
+                        build_word_bytes(records, len(outgoing_rows), len(incoming_rows), keyword),
                         file_name=f"document_report_{date.today().isoformat()}.docx",
-                        mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document", use_container_width=True, key="pop_export_word")
+                        mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                        use_container_width=True,
+                        key="pop_export_word",
+                    )
                 except ModuleNotFoundError:
                     st.caption("ខ្វះ python-docx")
                 try:
-                    st.download_button("📊 Excel", build_excel_bytes(records),
+                    st.download_button(
+                        "📊 Excel",
+                        build_excel_bytes(records),
                         file_name=f"document_report_{date.today().isoformat()}.xlsx",
-                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", use_container_width=True, key="pop_export_excel")
+                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        use_container_width=True,
+                        key="pop_export_excel",
+                    )
                 except ModuleNotFoundError:
                     st.caption("ខ្វះ openpyxl")
             st.markdown("</div>", unsafe_allow_html=True)
 
         if st.session_state.pop("trigger_pdf_once", False):
-            trigger_popup_pdf_report(records, len(outgoing_rows), len(incoming_rows), keyword.strip())
+            trigger_popup_pdf_report(records, len(outgoing_rows), len(incoming_rows), keyword)
 
         sub_out, sub_in = st.tabs([f"📤 លិខិតចេញ ({len(outgoing_rows)})", f"📥 លិខិតចូល ({len(incoming_rows)})"])
         with sub_out:
