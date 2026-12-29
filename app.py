@@ -15,10 +15,11 @@ st.set_page_config(
     page_icon="📘",
     layout="wide",
 )
+
 # =========================================================
 # បញ្ជីជម្រើស Dropdown (បញ្ចូលឈ្មោះគំរូស្រាប់ — កែជាឈ្មោះពិតពេលក្រោយ)
 # =========================================================
-CUSTOM_OPTION = "ផ្សេងៗ..."
+CUSTOM_OPTION = "ផ្សេងៗ (បញ្ចូលដោយខ្លួនឯង)..."
 
 RECEIVER_OPTIONS = [
     "ក្រុមហ៊ុន ABC",
@@ -87,13 +88,17 @@ def _sign_session(username: str, role: str) -> str:
 def set_persisted_auth(username: str, role: str):
     st.session_state.user = username
     st.session_state.role = role
-    st.query_params["u"] = username
-    st.query_params["r"] = role
-    st.query_params["s"] = _sign_session(username, role)
+    # មិនរក្សា u, r, s ក្នុង URL ទេ ដើម្បីកុំឱ្យចម្លងលីងទៅ browser ផ្សេងហើយជាប់ login
+    for qp in ["u", "r", "s"]:
+        if qp in st.query_params:
+            del st.query_params[qp]
 
 
 def clear_persisted_auth():
-    for k in ["user", "role", "draft", "editing", "last_confirmed", "trigger_pdf_once", "admin_filters", "admin_form_ver"]:
+    for k in [
+        "user", "role", "draft", "editing", "last_confirmed",
+        "trigger_pdf_once", "admin_filters", "admin_form_ver",
+    ]:
         st.session_state.pop(k, None)
     for qp in ["u", "r", "s"]:
         if qp in st.query_params:
@@ -101,17 +106,10 @@ def clear_persisted_auth():
 
 
 def restore_auth_from_query():
-    if "user" in st.session_state and "role" in st.session_state:
-        return
-    u = str(st.query_params.get("u", "")).strip()
-    r = str(st.query_params.get("r", "")).strip().lower()
-    s = str(st.query_params.get("s", "")).strip()
-    users = st.secrets.get("users", {})
-    if u and r in ("admin", "staff") and u in users:
-        expected_role = str(users[u].get("role", "staff")).lower()
-        if r == expected_role and hmac.compare_digest(s, _sign_session(u, r)):
-            st.session_state.user = u
-            st.session_state.role = r
+    # សម្អាត query auth ចាស់បើមាន តែមិនចូលស្វ័យប្រវត្តិពី URL ទេ
+    for qp in ["u", "r", "s"]:
+        if qp in st.query_params:
+            del st.query_params[qp]
 
 
 def _parse_date_safe(val):
@@ -262,7 +260,7 @@ input, textarea, select {
 
 [data-testid="stSidebarCollapsedControl"] button > *,
 [data-testid="collapsedControl"] button > * {
-    display: inline-block !important;
+    display: none !important;
 }
 
 [data-testid="stSidebarCollapsedControl"],
@@ -280,7 +278,7 @@ input, textarea, select {
     min-width: 38px !important;
     border-radius: 8px !important;
     background-color: #ffffff !important;
-    border: 1px solid #fafbfc !important;
+    border: 1px solid #cbd5e1 !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -1256,21 +1254,3 @@ else:
             clear_persisted_auth()
             st.rerun()
     admin_page() if st.session_state.role == "admin" else staff_page()
-# --- ផ្ទាំងរក្សាសិទ្ធ (Copyright Footer) ---
-st.markdown("---")
-st.markdown(
-    """
-    <div style="
-        text-align: center;
-        font-family: 'Khmer OS Siemreap', 'Battambang', sans-serif;
-        font-size: 12px;
-        color: #1f4e78;
-        line-height: 1.8;
-        padding: 12px 0;
-    ">
-        © ២០២៧ <strong style="font-family: 'Khmer OS Siemreap', serif; color: #0b2e59;">រក្សាសិទ្ធិគ្រប់យ៉ាងដោយៈ សាខា ប.ស.ស. ខេត្តពោធិ៍សាត់</strong>។
-        ហាមថតចម្លង ឬផ្សព្វផ្សាយបន្តដោយគ្មានការអនុញ្ញាតជាលាយលក្ខណ៍អក្សរ។ | All Rights Reserved by: NSSF Branch of Pursat Province . Unauthorized reproduction or distribution without prior written permission is strictly prohibited.
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
