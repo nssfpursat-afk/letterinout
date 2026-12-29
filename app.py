@@ -263,7 +263,7 @@ input, textarea, select {
 
 [data-testid="stSidebarCollapsedControl"] button > *,
 [data-testid="collapsedControl"] button > * {
-    display: none !important;
+    display: inline-block !important;
 }
 
 [data-testid="stSidebarCollapsedControl"],
