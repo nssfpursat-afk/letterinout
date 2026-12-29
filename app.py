@@ -281,7 +281,7 @@ input, textarea, select {
     min-width: 38px !important;
     border-radius: 8px !important;
     background-color: #ffffff !important;
-    border: 1px solid #cbd5e1 !important;
+    border: 1px solid #fafbfc !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
