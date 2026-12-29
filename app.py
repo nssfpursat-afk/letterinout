@@ -192,6 +192,13 @@ st.markdown(
     background: radial-gradient(circle at top right, #e0f2fe 0%, var(--surface-bg) 45%);
 }
 
+/* ធ្វើឱ្យ header ខាងលើថ្លា និងមិនបាំងខ្លឹមសារ */
+[data-testid="stHeader"] {
+    background: transparent !important;
+    height: 3rem !important;
+    z-index: 50 !important;
+}
+
 [data-testid="stAppViewContainer"] .main,
 [data-testid="stMarkdownContainer"],
 [data-testid="stMarkdownContainer"] *,
@@ -218,12 +225,19 @@ input, textarea, select {
     display: none !important;
 }
 
+[data-testid="stSidebarCollapsedControl"],
+[data-testid="collapsedControl"] {
+    top: 0.75rem !important;
+    left: 0.75rem !important;
+    z-index: 100 !important;
+}
+
 [data-testid="stSidebarCollapsedControl"] button,
 [data-testid="collapsedControl"] button {
     position: relative !important;
-    width: 36px !important;
-    height: 36px !important;
-    min-width: 36px !important;
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
     border-radius: 8px !important;
     background-color: #ffffff !important;
     border: 1px solid #cbd5e1 !important;
@@ -243,11 +257,12 @@ input, textarea, select {
     color: var(--navy-dark) !important;
 }
 
+/* បន្ថែមគម្លាតខាងលើឱ្យគ្រប់គ្រាន់ ដើម្បីកុំឱ្យ header/toolbar គ្របដាច់ */
 .block-container,
 [data-testid="stAppViewContainer"] .main .block-container,
 section.main > div.block-container {
-    padding-top: 2.1rem !important;
-    padding-bottom: 1.4rem !important;
+    padding-top: 3.6rem !important;
+    padding-bottom: 1.6rem !important;
     max-width: 1220px !important;
 }
 
@@ -257,7 +272,7 @@ section.main > div.block-container {
     border-right: 1px solid rgba(255, 255, 255, 0.1);
 }
 [data-testid="stSidebar"] .block-container {
-    padding-top: 1.1rem !important;
+    padding-top: 1.4rem !important;
     padding-bottom: 1rem !important;
     padding-left: 1rem !important;
     padding-right: 1rem !important;
@@ -298,13 +313,15 @@ section.main > div.block-container {
     background: linear-gradient(105deg, var(--navy-dark) 0%, var(--navy-main) 58%, var(--navy-light) 100%);
     color: #ffffff !important;
     font-family: var(--font-title) !important;
-    padding: 14px 22px 14px 26px !important;
+    padding: 16px 24px 16px 28px !important;
     border-radius: 12px !important;
     border-left: 6px solid var(--gold) !important;
     font-size: 17.5px !important;
     font-weight: 400 !important;
-    line-height: 1.85 !important;
-    margin-bottom: 0.9rem !important;
+    line-height: 1.95 !important;
+    margin-top: 0.25rem !important;
+    margin-bottom: 1rem !important;
+    overflow: visible !important;
     box-shadow: 0 6px 18px rgba(11, 41, 70, 0.16);
 }
 
@@ -431,8 +448,13 @@ iframe[title="streamlit_components_v1.components_html"] {
 }
 
 @media (max-width: 768px) {
+    .block-container,
+    [data-testid="stAppViewContainer"] .main .block-container,
+    section.main > div.block-container {
+        padding-top: 4.1rem !important;
+    }
     .rec-grid { grid-template-columns: 1fr; }
-    .doc-title { font-size: 15.5px !important; padding: 12px 14px !important; }
+    .doc-title { font-size: 15px !important; padding: 14px 16px !important; line-height: 1.9 !important; }
 }
 </style>""",
     unsafe_allow_html=True,
