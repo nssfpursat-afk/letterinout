@@ -3,6 +3,7 @@ import hashlib
 import hmac
 import html
 import io
+import json
 import re
 import pandas as pd
 import requests
@@ -46,6 +47,21 @@ EN_MONTHS_SHORT = {
 }
 
 KH_DIGITS = str.maketrans("0123456789", "០១២៣៤៥៦៧៨៩")
+
+READ_ACTIONS = {"getSettings", "listRecords", "listCorrections"}
+SPINNER_MESSAGES = {
+    "getSettings": "កំពុងទាញយកការកំណត់...",
+    "listRecords": "កំពុងទាញយកបញ្ជីលិខិត...",
+    "listCorrections": "កំពុងទាញយកសំណើកែតម្រូវ...",
+    "reserveDraft": "កំពុងចេញលេខព្រាង...",
+    "updateDraft": "កំពុងរក្សាទុកសេចក្តីព្រាង...",
+    "confirmDraft": "កំពុងបញ្ជាក់ចុះបញ្ជីផ្លូវការ...",
+    "cancelDraft": "កំពុងបោះបង់លេខព្រាង...",
+    "saveSettings": "កំពុងរក្សាទុកការកំណត់...",
+    "updateRecord": "កំពុងកែប្រែព័ត៌មានលិខិត...",
+    "deleteRecord": "កំពុងលុបលិខិត...",
+    "resolveCorrection": "កំពុងដោះស្រាយសំណើ...",
+}
 
 
 def to_khmer_digits(text):
@@ -155,13 +171,14 @@ def send_telegram_notify(text: str, return_detail: bool = False):
         err = "ខ្វះ [telegram] bot_token ឬ chat_id ក្នុង Streamlit Secrets។"
         return (False, err) if return_detail else None
     try:
-        resp = requests.post(
-            f"https://api.telegram.org/bot{token}/sendMessage",
-            json={"chat_id": chat_id, "text": text, "parse_mode": "HTML"},
-            timeout=10,
-        )
-        resp.raise_for_status()
-        data = resp.json()
+        with st.spinner("កំពុងផ្ញើសារជូនដំណឹង Telegram..."):
+            resp = requests.post(
+                f"https://api.telegram.org/bot{token}/sendMessage",
+                json={"chat_id": chat_id, "text": text, "parse_mode": "HTML"},
+                timeout=10,
+            )
+            resp.raise_for_status()
+            data = resp.json()
         if not data.get("ok"):
             err = data.get("description") or "Telegram API បដិសេធការផ្ញើសារ។"
             return (False, err) if return_detail else None
@@ -484,24 +501,58 @@ iframe[title="streamlit_components_v1.components_html"] {
 )
 
 
+def clear_read_cache():
+    _cached_read_api.clear()
+
+
+@st.cache_data(ttl=60, show_spinner=False)
+def _cached_read_api(apps_script_url: str, api_token: str, action: str, payload_json: str):
+    payload = json.loads(payload_json) if payload_json else {}
+    r = requests.post(
+        apps_script_url,
+        json={"token": api_token, "action": action, "payload": payload},
+        timeout=35,
+    )
+    r.raise_for_status()
+    data = r.json()
+    ok = data.get("ok") if "ok" in data else data.get("success")
+    if not ok:
+        raise ValueError(data.get("error") or data.get("message") or "API error")
+    return data
+
+
+def _post_api(apps_script_url: str, api_token: str, action: str, payload: dict):
+    r = requests.post(
+        apps_script_url,
+        json={"token": api_token, "action": action, "payload": payload},
+        timeout=35,
+    )
+    r.raise_for_status()
+    data = r.json()
+    ok = data.get("ok") if "ok" in data else data.get("success")
+    if not ok:
+        raise ValueError(data.get("error") or data.get("message") or "API error")
+    return data
+
+
 def api(action, silent_error=False, **payload):
     a = st.secrets.get("app", {})
-    if not a.get("apps_script_url") or not a.get("api_token"):
+    apps_script_url = a.get("apps_script_url")
+    api_token = a.get("api_token")
+    if not apps_script_url or not api_token:
         st.error("សូមកំណត់ Apps Script URL និង API token ក្នុង Streamlit Secrets ជាមុន។")
         st.stop()
     try:
         if "role" not in payload and st.session_state.get("role"):
             payload["role"] = st.session_state.role
-        r = requests.post(
-            a["apps_script_url"],
-            json={"token": a["api_token"], "action": action, "payload": payload},
-            timeout=35,
-        )
-        r.raise_for_status()
-        data = r.json()
-        ok = data.get("ok") if "ok" in data else data.get("success")
-        if not ok:
-            raise ValueError(data.get("error") or data.get("message") or "API error")
+        spinner_msg = SPINNER_MESSAGES.get(action, "កំពុងដំណើរការ...")
+        with st.spinner(spinner_msg):
+            if action in READ_ACTIONS:
+                payload_json = json.dumps(payload, sort_keys=True, ensure_ascii=False, default=str)
+                data = _cached_read_api(apps_script_url, api_token, action, payload_json)
+            else:
+                data = _post_api(apps_script_url, api_token, action, payload)
+                clear_read_cache()
         return data
     except Exception as e:
         if silent_error:
