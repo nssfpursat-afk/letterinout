@@ -15,6 +15,26 @@ st.set_page_config(
     layout="wide",
 )
 
+# =========================================================
+# បញ្ជីជម្រើស Dropdown (សូមបំពេញឈ្មោះរបស់អ្នកនៅទីនេះ)
+# =========================================================
+CUSTOM_OPTION = "ផ្សេងៗ (បញ្ចូលដោយខ្លួនឯង)..."
+
+RECEIVER_OPTIONS = [
+    # ឧទាហរណ៍៖ "ក្រសួងសេដ្ឋកិច្ច និងហិរញ្ញវត្ថុ",
+    # "រដ្ឋបាលខេត្តពោធិ៍សាត់",
+]
+
+SENDER_OPTIONS = [
+    # ឧទាហរណ៍៖ "ក្រសួងការងារ និងបណ្តុះបណ្តាលវិជ្ជាជីវៈ",
+    # "ប.ស.ស. រាជធានីភ្នំពេញ",
+]
+
+OWNER_OPTIONS = [
+    # ឧទាហរណ៍៖ "លោក ...",
+    # "លោកស្រី ...",
+]
+
 EN_MONTHS_SHORT = {
     1: "Jan", 2: "Feb", 3: "Mar", 4: "Apr", 5: "May", 6: "Jun",
     7: "Jul", 8: "Aug", 9: "Sep", 10: "Oct", 11: "Nov", 12: "Dec",
@@ -192,7 +212,6 @@ st.markdown(
     background: radial-gradient(circle at top right, #e0f2fe 0%, var(--surface-bg) 45%);
 }
 
-/* ធ្វើឱ្យ header ខាងលើថ្លា និងមិនបាំងខ្លឹមសារ */
 [data-testid="stHeader"] {
     background: transparent !important;
     height: 3rem !important;
@@ -257,7 +276,6 @@ input, textarea, select {
     color: var(--navy-dark) !important;
 }
 
-/* បន្ថែមគម្លាតខាងលើឱ្យគ្រប់គ្រាន់ ដើម្បីកុំឱ្យ header/toolbar គ្របដាច់ */
 .block-container,
 [data-testid="stAppViewContainer"] .main .block-container,
 section.main > div.block-container {
@@ -527,6 +545,48 @@ def normalize_draft(raw):
     return d
 
 
+def render_dropdown_or_custom(
+    label: str,
+    options: list,
+    key_prefix: str,
+    initial_value: str = "",
+    placeholder: str = "វាយបញ្ចូលឈ្មោះដោយខ្លួនឯង...",
+):
+    clean_options = [str(x).strip() for x in options if str(x).strip()]
+    choices = ["-- ជ្រើសរើស --"] + clean_options + [CUSTOM_OPTION]
+
+    init_val = str(initial_value or "").strip()
+    if init_val and init_val in clean_options:
+        default_choice = init_val
+        default_custom = ""
+    elif init_val:
+        default_choice = CUSTOM_OPTION
+        default_custom = init_val
+    else:
+        default_choice = "-- ជ្រើសរើស --"
+        default_custom = ""
+
+    sel_key = f"{key_prefix}_sel"
+    txt_key = f"{key_prefix}_custom"
+
+    if sel_key not in st.session_state:
+        st.session_state[sel_key] = default_choice
+    if txt_key not in st.session_state:
+        st.session_state[txt_key] = default_custom
+
+    selected = st.selectbox(label, choices, key=sel_key)
+    if selected == CUSTOM_OPTION:
+        custom_val = st.text_input(
+            f"បញ្ចូល{label}ដោយខ្លួនឯង",
+            placeholder=placeholder,
+            key=txt_key,
+        )
+        return custom_val.strip()
+    if selected == "-- ជ្រើសរើស --":
+        return ""
+    return selected.strip()
+
+
 def show_record(r):
     is_outgoing = normalize_doc_code(r.get("doc_type") or r.get("docType")) == "OUTGOING"
     cp_label = "អ្នកទទួល / អង្គភាពទទួល" if is_outgoing else "អ្នកផ្ញើ / អង្គភាពផ្ញើ"
@@ -750,14 +810,36 @@ def login():
 
 
 def _render_edit_fields(d, is_outgoing):
-    cp_label = "អ្នកទទួល / អង្គភាពទទួល" if is_outgoing else "អ្នកផ្ញើ / អង្គភាពផ្ញើ"
+    cp_label = "កន្លែងទទួល" if is_outgoing else "អង្គភាពផ្ញើ"
+    cp_options = RECEIVER_OPTIONS if is_outgoing else SENDER_OPTIONS
+    draft_id = str(d.get("draft_id") or "draft")
+
     if is_outgoing:
         subject_edit = st.text_area("កម្មវត្ថុ / ខ្លឹមសារលិខិត", d.get("subject", ""), height=80, key="edit_subject")
-        counterparty_edit = st.text_input(cp_label, d.get("counterparty", ""), key="edit_counterparty")
+        counterparty_edit = render_dropdown_or_custom(
+            cp_label,
+            cp_options,
+            key_prefix=f"edit_cp_{draft_id}",
+            initial_value=d.get("counterparty", ""),
+            placeholder="ឧ. ក្រសួង / មន្ទីរ / អង្គភាពទទួល...",
+        )
     else:
-        counterparty_edit = st.text_input(cp_label, d.get("counterparty", ""), key="edit_counterparty")
+        counterparty_edit = render_dropdown_or_custom(
+            cp_label,
+            cp_options,
+            key_prefix=f"edit_cp_{draft_id}",
+            initial_value=d.get("counterparty", ""),
+            placeholder="ឧ. ក្រសួង / មន្ទីរ / អង្គភាព...",
+        )
         subject_edit = st.text_area("កម្មវត្ថុ / ខ្លឹមសារលិខិត", d.get("subject", ""), height=80, key="edit_subject")
-    responsible_edit = st.text_input("ឈ្មោះម្ចាស់លិខិត", d.get("responsible", ""), key="edit_responsible")
+
+    responsible_edit = render_dropdown_or_custom(
+        "ឈ្មោះម្ចាស់លិខិត",
+        OWNER_OPTIONS,
+        key_prefix=f"edit_resp_{draft_id}",
+        initial_value=d.get("responsible", ""),
+        placeholder="ឈ្មោះអ្នកចុះហត្ថលេខា",
+    )
     notes_edit = st.text_input("កំណត់សម្គាល់", d.get("notes", ""), key="edit_notes")
     return subject_edit, counterparty_edit, responsible_edit, notes_edit
 
@@ -838,20 +920,39 @@ def staff_page():
     with st.container(border=True):
         doc_type = st.radio("ជ្រើសរើសប្រភេទលិខិត", ["លិខិតចេញ", "លិខិតចូល"], horizontal=True, key="new_doc_type")
         is_outgoing = doc_type == "លិខិតចេញ"
+        cp_label = "កន្លែងទទួល" if is_outgoing else "អង្គភាពផ្ញើ"
+        cp_options = RECEIVER_OPTIONS if is_outgoing else SENDER_OPTIONS
+
         if is_outgoing:
             subject = st.text_area("កម្មវត្ថុ / ខ្លឹមសារលិខិត", height=80, placeholder="ឧ. លិខិតអញ្ជើញ..., សំណើ...", key="new_subject")
-            counterparty = st.text_input("កន្លែងទទួល", placeholder="ឧ. ក្រសួង / មន្ទីរ / អង្គភាពទទួល...", key="new_counterparty")
+            counterparty = render_dropdown_or_custom(
+                cp_label,
+                cp_options,
+                key_prefix="new_cp_out",
+                placeholder="ឧ. ក្រសួង / មន្ទីរ / អង្គភាពទទួល...",
+            )
         else:
-            counterparty = st.text_input("អង្គភាពផ្ញើ", placeholder="ឧ. ក្រសួង / មន្ទីរ / អង្គភាព...", key="new_counterparty")
+            counterparty = render_dropdown_or_custom(
+                cp_label,
+                cp_options,
+                key_prefix="new_cp_in",
+                placeholder="ឧ. ក្រសួង / មន្ទីរ / អង្គភាព...",
+            )
             subject = st.text_area("កម្មវត្ថុ / ខ្លឹមសារលិខិត", height=80, placeholder="ឧ. លិខិតអញ្ជើញ..., សំណើ...", key="new_subject")
+
         c1, c2 = st.columns([1, 1.3])
         with c1:
-            responsible = st.text_input("ឈ្មោះម្ចាស់លិខិត", placeholder="ឈ្មោះអ្នកចុះហត្ថលេខា", key="new_responsible")
+            responsible = render_dropdown_or_custom(
+                "ឈ្មោះម្ចាស់លិខិត",
+                OWNER_OPTIONS,
+                key_prefix="new_resp",
+                placeholder="ឈ្មោះអ្នកចុះហត្ថលេខា",
+            )
         with c2:
             notes = st.text_input("កំណត់សម្គាល់", placeholder="ឧ. ជាចំនួន..., / ភ្ជាប់ឧបសម្ព័ន្ធ...", key="new_notes")
+
         submit = st.button("ស្នើលេខចេញ" if is_outgoing else "ចុះបញ្ជីលិខិតចូល", type="primary", use_container_width=True, key="new_submit_btn")
         if submit:
-            cp_label = "កន្លែងទទួល" if is_outgoing else "អង្គភាពផ្ញើ"
             missing = [n for n, v in [(cp_label, counterparty), ("ឈ្មោះម្ចាស់លិខិត", responsible), ("កម្មវត្ថុ / ខ្លឹមសារលិខិត", subject)] if not v.strip()]
             if missing:
                 st.error("សូមបំពេញ៖ " + " ។ ".join(missing))
