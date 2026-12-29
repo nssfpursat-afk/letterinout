@@ -564,7 +564,8 @@ def render_dropdown_or_custom(
         default_custom = init_val
     else:
         default_choice = "-- ជ្រើសរើស --"
-        default_custom = ""
+        default_custom = "នាយកដ្ឋានរដ្ឋបាលនិងគ្រង់គ្រងធនធានមនុស្ស"
+        default_custom = "នាយកដ្ឋានអធិការកិច្ច​"
 
     sel_key = f"{key_prefix}_sel"
     txt_key = f"{key_prefix}_custom"
