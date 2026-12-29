@@ -16,23 +16,28 @@ st.set_page_config(
 )
 
 # =========================================================
-# បញ្ជីជម្រើស Dropdown (សូមបំពេញឈ្មោះរបស់អ្នកនៅទីនេះ)
+# បញ្ជីជម្រើស Dropdown (បញ្ចូលឈ្មោះគំរូស្រាប់ — កែជាឈ្មោះពិតពេលក្រោយ)
 # =========================================================
 CUSTOM_OPTION = "ផ្សេងៗ (បញ្ចូលដោយខ្លួនឯង)..."
 
 RECEIVER_OPTIONS = [
-    # ឧទាហរណ៍៖ "ក្រសួងសេដ្ឋកិច្ច និងហិរញ្ញវត្ថុ",
-    # "រដ្ឋបាលខេត្តពោធិ៍សាត់",
+    "ក្រុមហ៊ុន ABC",
+    "ក្រសួងការពារជាតិ",
+    "ក្រសួងសេដ្ឋកិច្ច និងហិរញ្ញវត្ថុ",
+    "រដ្ឋបាលខេត្តពោធិ៍សាត់",
 ]
 
 SENDER_OPTIONS = [
-    # ឧទាហរណ៍៖ "ក្រសួងការងារ និងបណ្តុះបណ្តាលវិជ្ជាជីវៈ",
-    # "ប.ស.ស. រាជធានីភ្នំពេញ",
+    "ក្រុមហ៊ុន ABC",
+    "ក្រសួងការពារជាតិ",
+    "ក្រសួងការងារ និងបណ្តុះបណ្តាលវិជ្ជាជីវៈ",
+    "ប.ស.ស. រាជធានីភ្នំពេញ",
 ]
 
 OWNER_OPTIONS = [
-    # ឧទាហរណ៍៖ "លោក ...",
-    # "លោកស្រី ...",
+    "លោក ក",
+    "លោក ខ",
+    "លោកស្រី គ",
 ]
 
 EN_MONTHS_SHORT = {
@@ -553,7 +558,7 @@ def render_dropdown_or_custom(
     placeholder: str = "វាយបញ្ចូលឈ្មោះដោយខ្លួនឯង...",
 ):
     clean_options = [str(x).strip() for x in options if str(x).strip()]
-    choices = ["-- ជ្រើសរើស --"] + clean_options + [CUSTOM_OPTION]
+    choices = clean_options + [CUSTOM_OPTION]
 
     init_val = str(initial_value or "").strip()
     if init_val and init_val in clean_options:
@@ -563,9 +568,8 @@ def render_dropdown_or_custom(
         default_choice = CUSTOM_OPTION
         default_custom = init_val
     else:
-        default_choice = "-- ជ្រើសរើស --"
-        default_custom = "នាយកដ្ឋានរដ្ឋបាលនិងគ្រង់គ្រងធនធានមនុស្ស"
-        default_custom = "នាយកដ្ឋានអធិការកិច្ច​"
+        default_choice = clean_options[0] if clean_options else CUSTOM_OPTION
+        default_custom = ""
 
     sel_key = f"{key_prefix}_sel"
     txt_key = f"{key_prefix}_custom"
@@ -583,8 +587,6 @@ def render_dropdown_or_custom(
             key=txt_key,
         )
         return custom_val.strip()
-    if selected == "-- ជ្រើសរើស --":
-        return ""
     return selected.strip()
 
 
@@ -822,7 +824,7 @@ def _render_edit_fields(d, is_outgoing):
             cp_options,
             key_prefix=f"edit_cp_{draft_id}",
             initial_value=d.get("counterparty", ""),
-            placeholder="ឧ. ក្រសួង / មន្ទីរ / អង្គភាពទទួល...",
+            placeholder="ឧ. ក្រុមហ៊ុន ABC / ក្រសួងការពារជាតិ...",
         )
     else:
         counterparty_edit = render_dropdown_or_custom(
@@ -830,7 +832,7 @@ def _render_edit_fields(d, is_outgoing):
             cp_options,
             key_prefix=f"edit_cp_{draft_id}",
             initial_value=d.get("counterparty", ""),
-            placeholder="ឧ. ក្រសួង / មន្ទីរ / អង្គភាព...",
+            placeholder="ឧ. ក្រុមហ៊ុន ABC / ក្រសួងការពារជាតិ...",
         )
         subject_edit = st.text_area("កម្មវត្ថុ / ខ្លឹមសារលិខិត", d.get("subject", ""), height=80, key="edit_subject")
 
@@ -930,14 +932,14 @@ def staff_page():
                 cp_label,
                 cp_options,
                 key_prefix="new_cp_out",
-                placeholder="ឧ. ក្រសួង / មន្ទីរ / អង្គភាពទទួល...",
+                placeholder="ឧ. ក្រុមហ៊ុន ABC / ក្រសួងការពារជាតិ...",
             )
         else:
             counterparty = render_dropdown_or_custom(
                 cp_label,
                 cp_options,
                 key_prefix="new_cp_in",
-                placeholder="ឧ. ក្រសួង / មន្ទីរ / អង្គភាព...",
+                placeholder="ឧ. ក្រុមហ៊ុន ABC / ក្រសួងការពារជាតិ...",
             )
             subject = st.text_area("កម្មវត្ថុ / ខ្លឹមសារលិខិត", height=80, placeholder="ឧ. លិខិតអញ្ជើញ..., សំណើ...", key="new_subject")
 
@@ -967,240 +969,4 @@ def staff_page():
                     st.session_state.editing = False
                     st.rerun()
                 else:
-                    res_draft = api("reserveDraft", username=st.session_state.user, date=today_str, docDate=today_str,
-                        doc_type="INCOMING", docType="INCOMING", subject=subject.strip(), counterparty=counterparty.strip(),
-                        responsible=responsible.strip(), notes=notes.strip())
-                    d_created = normalize_draft(res_draft.get("draft") or res_draft.get("data") or {})
-                    res_conf = api("confirmDraft", draft_id=d_created["draft_id"], username=st.session_state.user)
-                    rec = res_conf.get("record") or res_conf.get("data") or {}
-                    if not isinstance(rec, dict):
-                        rec = {}
-                    rec["document_no"] = clean_doc_number(rec.get("docNumber") or rec.get("document_no") or d_created.get("document_no", ""))
-                    rec.setdefault("date", format_date_display(rec.get("docDate") or d_created.get("date", "")))
-                    rec.setdefault("doc_type", "លិខិតចូល")
-                    rec.setdefault("subject", subject.strip())
-                    rec.setdefault("counterparty", counterparty.strip())
-                    rec.setdefault("responsible", responsible.strip())
-                    rec.setdefault("notes", notes.strip())
-                    rec.setdefault("created_by", st.session_state.user)
-                    rec["target_sheet"] = rec.get("targetSheet") or "Incoming"
-                    send_telegram_notify(format_record_telegram_message(rec, is_outgoing=False))
-                    st.session_state.last_confirmed = rec
-                    st.rerun()
-
-
-def admin_page():
-    st.markdown('<div class="doc-title">ផ្ទាំងគ្រប់គ្រង Admin</div>', unsafe_allow_html=True)
-    t1, t2, t3 = st.tabs(["ការកំណត់លេខ", "បញ្ជីលិខិតផ្លូវការ (ចេញ / ចូល)", "សំណើកែតម្រូវ"])
-
-    with t1:
-        s_res = api("getSettings")
-        s = s_res.get("settings") or s_res.get("data") or {}
-        with st.container(border=True):
-            with st.form("settings"):
-                prefix = st.text_input("អក្សរកាត់សម្រាប់តែលិខិតចេញ (ORG_SUFFIX)", s.get("ORG_SUFFIX") or s.get("prefix") or "ក.រ.គ./២៦")
-                year = st.text_input("ឆ្នាំខ្លី (CURRENT_YEAR)", str(s.get("CURRENT_YEAR") or s.get("year_short") or "២៧"))
-                c1, c2 = st.columns(2)
-                with c1:
-                    out = st.number_input("OUTGOING_COUNTER", min_value=0, value=int(float(s.get("OUTGOING_COUNTER") or s.get("out_next") or "0")))
-                with c2:
-                    inc = st.number_input("INCOMING_COUNTER", min_value=0, value=int(float(s.get("INCOMING_COUNTER") or s.get("in_next") or "0")))
-                if st.form_submit_button("រក្សាទុកការកំណត់", type="primary"):
-                    api("saveSettings", username=st.session_state.user, ORG_SUFFIX=prefix.strip(), CURRENT_YEAR=str(year).strip(),
-                        OUTGOING_COUNTER=int(out), INCOMING_COUNTER=int(inc))
-                    st.success("បានរក្សាទុកការកំណត់រួចរាល់។")
-
-        with st.container(border=True):
-            st.markdown("**📲 ការជូនដំណឹង Telegram**")
-            tg_cfg = st.secrets.get("telegram", {})
-            has_tg = bool(str(tg_cfg.get("bot_token") or "").strip() and str(tg_cfg.get("chat_id") or "").strip())
-            st.caption("ស្ថានភាព Secrets៖ " + ("បានកំណត់ `[telegram]` រួចរាល់" if has_tg else "មិនទាន់បានកំណត់ `[telegram]`"))
-            if st.button("📲 សាកល្បងផ្ញើសារ Telegram", key="btn_test_telegram"):
-                now_str = datetime.now().strftime("%d-%b-%Y %H:%M:%S")
-                test_msg = (
-                    "<b>🔔 សាកល្បងជូនដំណឹង Telegram</b>\n"
-                    f"• ប្រព័ន្ធ៖ ប្រព័ន្ធកត់ត្រាលិខិតចេញ-ចូល\n"
-                    f"• អ្នកសាកល្បង៖ {html.escape(st.session_state.user)}\n"
-                    f"• ពេលវេលា៖ {html.escape(now_str)}"
-                )
-                ok, detail = send_telegram_notify(test_msg, return_detail=True)
-                if ok:
-                    st.success(detail)
-                else:
-                    st.error(detail)
-
-    with t2:
-        if "admin_filters" not in st.session_state:
-            st.session_state.admin_filters = {
-                "keyword": "",
-                "start_date": None,
-                "end_date": None,
-            }
-        if "admin_form_ver" not in st.session_state:
-            st.session_state.admin_form_ver = 0
-
-        v = st.session_state.admin_form_ver
-        with st.form("admin_search_form", clear_on_submit=False):
-            col_search, col_from, col_to, col_find, col_clear = st.columns(
-                [3.4, 1.35, 1.35, 0.72, 0.72],
-                vertical_alignment="bottom",
-            )
-            with col_search:
-                f_keyword = st.text_input(
-                    "ស្វែងរក",
-                    value=st.session_state.admin_filters["keyword"],
-                    placeholder="លេខលិខិត, កម្មវត្ថុ, អង្គភាព...",
-                    key=f"admin_kw_{v}",
-                )
-            with col_from:
-                f_start = st.date_input(
-                    "ពីថ្ងៃទី",
-                    value=st.session_state.admin_filters["start_date"],
-                    format="DD-MM-YYYY",
-                    key=f"admin_start_{v}",
-                )
-            with col_to:
-                f_end = st.date_input(
-                    "ដល់ថ្ងៃទី",
-                    value=st.session_state.admin_filters["end_date"],
-                    format="DD-MM-YYYY",
-                    key=f"admin_end_{v}",
-                )
-            with col_find:
-                submitted = st.form_submit_button("ស្វែងរក", type="primary", use_container_width=True, help="ស្វែងរក")
-            with col_clear:
-                cleared = st.form_submit_button("សម្អាត", use_container_width=True, help="សម្អាត")
-
-        if submitted:
-            if f_start and f_end and f_start > f_end:
-                st.warning("កាលបរិច្ឆេទ «ពីថ្ងៃទី» ធំជាង «ដល់ថ្ងៃទី»។")
-            st.session_state.admin_filters = {
-                "keyword": f_keyword.strip(),
-                "start_date": f_start,
-                "end_date": f_end,
-            }
-            st.rerun()
-
-        if cleared:
-            st.session_state.admin_filters = {
-                "keyword": "",
-                "start_date": None,
-                "end_date": None,
-            }
-            st.session_state.admin_form_ver += 1
-            st.rerun()
-
-        active = st.session_state.admin_filters
-        keyword = active["keyword"]
-        start_date = active["start_date"]
-        end_date = active["end_date"]
-
-        filter_parts = []
-        if keyword:
-            filter_parts.append(f"ពាក្យគន្លឹះ៖ «{keyword}»")
-        if start_date:
-            filter_parts.append(f"ពីថ្ងៃទី៖ {format_date_display(start_date)}")
-        if end_date:
-            filter_parts.append(f"ដល់ថ្ងៃទី៖ {format_date_display(end_date)}")
-        st.caption("កំពុងបង្ហាញ៖ " + (" · ".join(filter_parts) if filter_parts else "បញ្ជីទាំងអស់"))
-
-        rec_res = api("listRecords", keyword=keyword)
-        records = rec_res.get("records") or rec_res.get("data") or []
-
-        if start_date or end_date:
-            filtered = []
-            for r in records:
-                d = _parse_date_safe(r.get("docDate") or r.get("date") or r.get("doc_date"))
-                if d is None:
-                    continue
-                if start_date and d < start_date:
-                    continue
-                if end_date and d > end_date:
-                    continue
-                filtered.append(r)
-            records = filtered
-
-        outgoing_rows = [r for r in records if normalize_doc_code(r.get("docType") or r.get("doc_type")) == "OUTGOING"]
-        incoming_rows = [r for r in records if normalize_doc_code(r.get("docType") or r.get("doc_type")) == "INCOMING"]
-
-        m1, m2, m3, m_save = st.columns([1.0, 1.0, 1.0, 0.32])
-        m1.metric("លិខិតចេញ (Outgoing)", len(outgoing_rows))
-        m2.metric("លិខិតចូល (Incoming)", len(incoming_rows))
-        m3.metric("សរុបទាំងអស់", len(records))
-        with m_save:
-            st.markdown('<div class="compact-save-popover" style="padding-top: 4px;">', unsafe_allow_html=True)
-            with st.popover("💾", help="រក្សាទុក / នាំចេញរបាយការណ៍"):
-                if st.button("📄 PDF", use_container_width=True, key="pop_export_pdf"):
-                    st.session_state.trigger_pdf_once = True
-                    st.rerun()
-                try:
-                    st.download_button(
-                        "📝 Word",
-                        build_word_bytes(records, len(outgoing_rows), len(incoming_rows), keyword),
-                        file_name=f"document_report_{date.today().isoformat()}.docx",
-                        mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                        use_container_width=True,
-                        key="pop_export_word",
-                    )
-                except ModuleNotFoundError:
-                    st.caption("ខ្វះ python-docx")
-                try:
-                    st.download_button(
-                        "📊 Excel",
-                        build_excel_bytes(records),
-                        file_name=f"document_report_{date.today().isoformat()}.xlsx",
-                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                        use_container_width=True,
-                        key="pop_export_excel",
-                    )
-                except ModuleNotFoundError:
-                    st.caption("ខ្វះ openpyxl")
-            st.markdown("</div>", unsafe_allow_html=True)
-
-        if st.session_state.pop("trigger_pdf_once", False):
-            trigger_popup_pdf_report(records, len(outgoing_rows), len(incoming_rows), keyword)
-
-        sub_out, sub_in = st.tabs([f"📤 លិខិតចេញ ({len(outgoing_rows)})", f"📥 លិខិតចូល ({len(incoming_rows)})"])
-        with sub_out:
-            render_doc_table(outgoing_rows, doc_type="outgoing")
-        with sub_in:
-            render_doc_table(incoming_rows, doc_type="incoming")
-
-    with t3:
-        corr_res = api("listCorrections")
-        items = corr_res.get("corrections") or corr_res.get("data") or []
-        pending = [x for x in items if str(x.get("status", "")).lower() == "pending"]
-        if not pending:
-            st.info("មិនមានសំណើកំពុងរង់ចាំ។")
-        for x in pending:
-            cid = str(x.get("correction_id") or x.get("requestId") or "")
-            with st.expander(f'{clean_doc_number(x.get("document_no") or x.get("docNumber") or "")} — {x.get("requested_by") or x.get("requestedBy") or "—"}'):
-                st.write("ចំណុចត្រូវកែ៖", x.get("field") or "—")
-                st.write("តម្លៃថ្មី៖", x.get("requested_value") or x.get("proposedChanges") or "—")
-                st.write("មូលហេតុ៖", x.get("reason") or "—")
-                with st.form("corr_" + cid):
-                    replacement = st.text_input("តម្លៃដែល Admin អនុម័ត", x.get("requested_value") or x.get("proposedChanges") or "")
-                    decision = st.radio("លទ្ធផល", ["Approved", "Rejected"], horizontal=True)
-                    if st.form_submit_button("ដោះស្រាយ", type="primary"):
-                        api("resolveCorrection", correction_id=cid, username=st.session_state.user, decision=decision, replacement=replacement)
-                        st.rerun()
-
-
-restore_auth_from_query()
-
-if "user" not in st.session_state:
-    login()
-else:
-    with st.sidebar:
-        st.markdown("## 📘 ប្រព័ន្ធលិខិត")
-        st.write("អ្នកប្រើ៖ " + st.session_state.user)
-        st.write("តួនាទី៖ " + ("Admin" if st.session_state.role == "admin" else "Staff"))
-        st.divider()
-        if st.button("🏠 ទំព័រដើម", use_container_width=True, key="sidebar_home_btn"):
-            st.session_state.draft = None
-            st.session_state.editing = False
-            st.rerun()
-        if st.button("ចាកចេញ", use_container_width=True, key="sidebar_logout_btn"):
-            clear_persisted_auth()
-            st.rerun()
-    admin_page() if st.session_state.role == "admin" else staff_page()
+                    res_draft = api("reserveDraft", username=st.session_state.user, date=today_str, docDate=today_str
