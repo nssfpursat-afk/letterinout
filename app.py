@@ -15,24 +15,6 @@ st.set_page_config(
     page_icon="📘",
     layout="wide",
 )
-# --- ផ្ទាំងរក្សាសិទ្ធ (Copyright Footer) ---
-st.markdown("---")
-st.markdown(
-    """
-    <div style="
-        text-align: center;
-        font-family: 'Khmer OS Siemreap', 'Battambang', sans-serif;
-        font-size: 12px;
-        color: #1f4e78;
-        line-height: 1.8;
-        padding: 12px 0;
-    ">
-        © ២០២៦ <strong style="font-family: 'Khmer OS Siemreap', serif; color: #0b2e59;">រក្សាសិទ្ធិគ្រប់យ៉ាងដោយៈ សាខា ប.ស.ស. ខេត្តពោធិ៍សាត់</strong>។
-        ហាមថតចម្លង ឬផ្សព្វផ្សាយបន្តដោយគ្មានការអនុញ្ញាតជាលាយលក្ខណ៍អក្សរ។ | All Rights Reserved by: NSSF Branch of Pursat Province . Unauthorized reproduction or distribution without prior written permission is strictly prohibited.
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
 # =========================================================
 # បញ្ជីជម្រើស Dropdown (បញ្ចូលឈ្មោះគំរូស្រាប់ — កែជាឈ្មោះពិតពេលក្រោយ)
 # =========================================================
@@ -1274,3 +1256,21 @@ else:
             clear_persisted_auth()
             st.rerun()
     admin_page() if st.session_state.role == "admin" else staff_page()
+# --- ផ្ទាំងរក្សាសិទ្ធ (Copyright Footer) ---
+st.markdown("---")
+st.markdown(
+    """
+    <div style="
+        text-align: center;
+        font-family: 'Khmer OS Siemreap', 'Battambang', sans-serif;
+        font-size: 12px;
+        color: #1f4e78;
+        line-height: 1.8;
+        padding: 12px 0;
+    ">
+        © ២០២៦ <strong style="font-family: 'Khmer OS Siemreap', serif; color: #0b2e59;">រក្សាសិទ្ធិគ្រប់យ៉ាងដោយៈ សាខា ប.ស.ស. ខេត្តពោធិ៍សាត់</strong>។
+        ហាមថតចម្លង ឬផ្សព្វផ្សាយបន្តដោយគ្មានការអនុញ្ញាតជាលាយលក្ខណ៍អក្សរ។ | All Rights Reserved by: NSSF Branch of Pursat Province . Unauthorized reproduction or distribution without prior written permission is strictly prohibited.
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
