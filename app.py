@@ -17,6 +17,12 @@ st.set_page_config(
 )
 
 # =========================================================
+# ព័ត៌មានអង្គភាព & ឡូហ្គូ (កែតាមតម្រូវការ)
+# =========================================================
+ORG_NAME_KH = "សាខា ប.ស.ស. ខេត្តពោធិ៍សាត់"
+ORG_LOGO_URL = ""  # ដាក់ URL រូបភាពឡូហ្គូ (PNG/JPG/SVG) បើទុកទទេ នឹងបង្ហាញ Badge ជំនួស
+
+# =========================================================
 # បញ្ជីជម្រើស Dropdown (បញ្ចូលឈ្មោះគំរូស្រាប់ — កែជាឈ្មោះពិតពេលក្រោយ)
 # =========================================================
 CUSTOM_OPTION = "ផ្សេងៗ (បញ្ចូលដោយខ្លួនឯង)..."
@@ -24,7 +30,7 @@ CUSTOM_OPTION = "ផ្សេងៗ (បញ្ចូលដោយខ្លួន�
 RECEIVER_OPTIONS = [
     "នាយកដ្ឋានអធិការកិច្ចសន្តិសុខសង្គម",
     "នាយកដ្ឋានបញ្ជិកា និងភាគទាន",
-    "នាយកដ្ឋានរដ្ឋបាល​ និងគ្រប់គ្រងធនធានមនុស្ស",
+    "នាយកដ្ឋានរដ្ឋបាល និងគ្រប់គ្រងធនធានមនុស្ស",
     "នាយកដ្ឋានគោលនយោបាយសន្តិសុខសង្គម",
 ]
 
@@ -38,7 +44,7 @@ OWNER_OPTIONS = [
     "លោក ស៊ុំ សន",
     "លោក ឡុង វណ្ណនី",
     "លោកស្រី វេង វណ្ណា",
-    "លោក សុន​ តុលា",
+    "លោក សុន តុលា",
 ]
 
 EN_MONTHS_SHORT = {
@@ -85,20 +91,49 @@ def _sign_session(username: str, role: str) -> str:
     return hmac.new(_auth_secret_key(), msg, hashlib.sha256).hexdigest()[:24]
 
 
+def get_form_nonce() -> int:
+    if "form_nonce" not in st.session_state:
+        st.session_state.form_nonce = 0
+    return st.session_state.form_nonce
+
+
+def clear_selection_state(bump_nonce: bool = True):
+    keys_to_remove = [
+        k for k in list(st.session_state.keys())
+        if k.endswith("_sel")
+        or k.endswith("_custom")
+        or k.startswith("new_")
+        or k.startswith("edit_")
+        or k.startswith("sel_")
+        or k.startswith("admin_kw_")
+        or k.startswith("admin_start_")
+        or k.startswith("admin_end_")
+    ]
+    for k in keys_to_remove:
+        st.session_state.pop(k, None)
+
+    for k in [
+        "draft", "editing", "last_confirmed",
+        "trigger_pdf_once", "admin_filters", "admin_form_ver",
+    ]:
+        st.session_state.pop(k, None)
+
+    if bump_nonce:
+        st.session_state.form_nonce = st.session_state.get("form_nonce", 0) + 1
+
+
 def set_persisted_auth(username: str, role: str):
+    clear_selection_state(bump_nonce=True)
     st.session_state.user = username
     st.session_state.role = role
-    # មិនរក្សា u, r, s ក្នុង URL ទេ ដើម្បីកុំឱ្យចម្លងលីងទៅ browser ផ្សេងហើយជាប់ login
     for qp in ["u", "r", "s"]:
         if qp in st.query_params:
             del st.query_params[qp]
 
 
 def clear_persisted_auth():
-    for k in [
-        "user", "role", "draft", "editing", "last_confirmed",
-        "trigger_pdf_once", "admin_filters", "admin_form_ver",
-    ]:
+    clear_selection_state(bump_nonce=True)
+    for k in ["user", "role", "login_user", "login_pass"]:
         st.session_state.pop(k, None)
     for qp in ["u", "r", "s"]:
         if qp in st.query_params:
@@ -106,10 +141,33 @@ def clear_persisted_auth():
 
 
 def restore_auth_from_query():
-    # សម្អាត query auth ចាស់បើមាន តែមិនចូលស្វ័យប្រវត្តិពី URL ទេ
     for qp in ["u", "r", "s"]:
         if qp in st.query_params:
             del st.query_params[qp]
+    # បើទើបចាប់ផ្ដើម session ថ្មី (ឧ. refresh ពី browser) ធានាថា form_nonce ត្រូវបានកំណត់
+    if "form_nonce" not in st.session_state:
+        st.session_state.form_nonce = 0
+
+
+def render_sidebar_brand():
+    safe_org = html.escape(ORG_NAME_KH)
+    logo_url = str(ORG_LOGO_URL or "").strip()
+    if logo_url:
+        safe_url = html.escape(logo_url, quote=True)
+        brand_html = f"""
+        <div class="sidebar-brand">
+            <img src="{safe_url}" alt="{safe_org}" class="sidebar-logo-img" />
+            <div class="sidebar-org-name">{safe_org}</div>
+        </div>
+        """
+    else:
+        brand_html = f"""
+        <div class="sidebar-brand">
+            <div class="sidebar-logo-badge">ប.ស.ស.</div>
+            <div class="sidebar-org-name">{safe_org}</div>
+        </div>
+        """
+    st.markdown(brand_html, unsafe_allow_html=True)
 
 
 def _parse_date_safe(val):
@@ -309,10 +367,52 @@ section.main > div.block-container {
     border-right: 1px solid rgba(255, 255, 255, 0.1);
 }
 [data-testid="stSidebar"] .block-container {
-    padding-top: 1.4rem !important;
+    padding-top: 1.2rem !important;
     padding-bottom: 1rem !important;
     padding-left: 1rem !important;
     padding-right: 1rem !important;
+}
+.sidebar-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 10px 8px 12px 8px;
+    margin-bottom: 8px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+}
+.sidebar-logo-img {
+    width: 68px;
+    height: 68px;
+    object-fit: contain;
+    border-radius: 12px;
+    background: #ffffff;
+    padding: 4px;
+    margin-bottom: 8px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+}
+.sidebar-logo-badge {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+    color: var(--navy-dark);
+    font-weight: 700;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+}
+.sidebar-org-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #fef3c7 !important;
+    line-height: 1.5;
 }
 [data-testid="stSidebar"] [data-testid="stMarkdownContainer"],
 [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] *,
@@ -605,6 +705,7 @@ def render_dropdown_or_custom(
     initial_value: str = "",
     placeholder: str = "វាយបញ្ចូលឈ្មោះដោយខ្លួនឯង...",
 ):
+    nonce = get_form_nonce()
     clean_options = [str(x).strip() for x in options if str(x).strip()]
     choices = clean_options + [CUSTOM_OPTION]
 
@@ -619,8 +720,8 @@ def render_dropdown_or_custom(
         default_choice = clean_options[0] if clean_options else CUSTOM_OPTION
         default_custom = ""
 
-    sel_key = f"{key_prefix}_sel"
-    txt_key = f"{key_prefix}_custom"
+    sel_key = f"{key_prefix}_{nonce}_sel"
+    txt_key = f"{key_prefix}_{nonce}_custom"
 
     if sel_key not in st.session_state:
         st.session_state[sel_key] = default_choice
@@ -779,6 +880,7 @@ def delete_dialog(record: dict, doc_type: str):
 
 
 def render_doc_table(rows, doc_type: str):
+    nonce = get_form_nonce()
     records = rows.to_dict(orient="records") if isinstance(rows, pd.DataFrame) else list(rows or [])
     if not records:
         st.info("មិនទាន់មានទិន្នន័យលិខិតក្នុងប្រភេទនេះទេ។")
@@ -789,7 +891,6 @@ def render_doc_table(rows, doc_type: str):
     record_map = {}
 
     for idx, row in enumerate(records):
-        rid = str(row.get("id") or row.get("record_id") or row.get("docNumber") or row.get("document_no") or idx)
         doc_no = clean_doc_number(row.get("docNumber") or row.get("document_no") or row.get("doc_no") or "")
         doc_date = format_date_display(row.get("docDate") or row.get("date") or row.get("doc_date") or "")
         subject = str(row.get("subject") or "—")
@@ -826,30 +927,31 @@ def render_doc_table(rows, doc_type: str):
         selected = st.selectbox(
             "ជ្រើសរើសលិខិតដើម្បីកែប្រែ ឬលុប",
             options=options,
-            key=f"sel_{doc_type}",
+            key=f"sel_{doc_type}_{nonce}",
             label_visibility="collapsed",
         )
     rec = record_map.get(selected)
     with c_edit:
-        if st.button("✏️ កែប្រែ", key=f"btn_edit_{doc_type}", use_container_width=True):
+        if st.button("✏️ កែប្រែ", key=f"btn_edit_{doc_type}_{nonce}", use_container_width=True):
             if rec:
                 edit_dialog(rec, doc_type)
     with c_del:
-        if st.button("🗑️ លុប", key=f"btn_del_{doc_type}", use_container_width=True):
+        if st.button("🗑️ លុប", key=f"btn_del_{doc_type}_{nonce}", use_container_width=True):
             if rec:
                 delete_dialog(rec, doc_type)
 
 
 def login():
     st.markdown('<div class="doc-title">ប្រព័ន្ធកត់ត្រាលិខិតចេញ-ចូល</div>', unsafe_allow_html=True)
+    nonce = get_form_nonce()
     _, mid, _ = st.columns([1, 1.15, 1])
     with mid:
         with st.container(border=True):
             st.subheader("ចូលប្រើប្រាស់ប្រព័ន្ធ")
-            with st.form("login_form", clear_on_submit=False):
-                u = st.text_input("ឈ្មោះអ្នកប្រើប្រាស់", placeholder="បញ្ចូលឈ្មោះអ្នកប្រើប្រាស់", key="login_user").strip()
-                p = st.text_input("ពាក្យសម្ងាត់", type="password", placeholder="បញ្ចូលពាក្យសម្ងាត់", key="login_pass")
-                ok = st.form_submit_button("ចូលប្រើប្រាស់", type="primary", use_container_width=True, key="login_btn")
+            with st.form(f"login_form_{nonce}", clear_on_submit=True):
+                u = st.text_input("ឈ្មោះអ្នកប្រើប្រាស់", placeholder="បញ្ចូលឈ្មោះអ្នកប្រើប្រាស់", key=f"login_user_{nonce}").strip()
+                p = st.text_input("ពាក្យសម្ងាត់", type="password", placeholder="បញ្ចូលពាក្យសម្ងាត់", key=f"login_pass_{nonce}")
+                ok = st.form_submit_button("ចូលប្រើប្រាស់", type="primary", use_container_width=True, key=f"login_btn_{nonce}")
             if ok:
                 users = st.secrets.get("users", {})
                 user = users.get(u)
@@ -861,12 +963,13 @@ def login():
 
 
 def _render_edit_fields(d, is_outgoing):
+    nonce = get_form_nonce()
     cp_label = "កន្លែងទទួល" if is_outgoing else "អង្គភាពផ្ញើ"
     cp_options = RECEIVER_OPTIONS if is_outgoing else SENDER_OPTIONS
     draft_id = str(d.get("draft_id") or "draft")
 
     if is_outgoing:
-        subject_edit = st.text_area("កម្មវត្ថុ / ខ្លឹមសារលិខិត", d.get("subject", ""), height=80, key="edit_subject")
+        subject_edit = st.text_area("កម្មវត្ថុ / ខ្លឹមសារលិខិត", d.get("subject", ""), height=80, key=f"edit_subject_{nonce}")
         counterparty_edit = render_dropdown_or_custom(
             cp_label,
             cp_options,
@@ -882,7 +985,7 @@ def _render_edit_fields(d, is_outgoing):
             initial_value=d.get("counterparty", ""),
             placeholder="ឧ. ក្រុមហ៊ុន ABC / ក្រសួងការពារជាតិ...",
         )
-        subject_edit = st.text_area("កម្មវត្ថុ / ខ្លឹមសារលិខិត", d.get("subject", ""), height=80, key="edit_subject")
+        subject_edit = st.text_area("កម្មវត្ថុ / ខ្លឹមសារលិខិត", d.get("subject", ""), height=80, key=f"edit_subject_{nonce}")
 
     responsible_edit = render_dropdown_or_custom(
         "អ្នកទទួលខុសត្រូវ(រៀបចំឯកសារ) ***",
@@ -891,12 +994,13 @@ def _render_edit_fields(d, is_outgoing):
         initial_value=d.get("responsible", ""),
         placeholder="ឈ្មោះអ្នកចុះហត្ថលេខា",
     )
-    notes_edit = st.text_input("កំណត់សម្គាល់", d.get("notes", ""), key="edit_notes")
+    notes_edit = st.text_input("កំណត់សម្គាល់", d.get("notes", ""), key=f"edit_notes_{nonce}")
     return subject_edit, counterparty_edit, responsible_edit, notes_edit
 
 
 def staff_page():
     st.markdown('<div class="doc-title">ស្នើសុំលេខលិខិតចេញ/ចុះបញ្ជីលិខិតចូល</div>', unsafe_allow_html=True)
+    nonce = get_form_nonce()
     if "draft" not in st.session_state:
         st.session_state.draft = None
 
@@ -936,6 +1040,7 @@ def staff_page():
                 st.session_state.last_confirmed = rec
                 st.session_state.draft = None
                 st.session_state.editing = False
+                st.session_state.form_nonce = get_form_nonce() + 1
                 st.rerun()
         with b:
             if st.button("✎ កែប្រែ", use_container_width=True):
@@ -945,15 +1050,14 @@ def staff_page():
         if st.button("🏠 ត្រឡប់ទៅទំព័រដើម (បោះបង់លេខព្រាង)", use_container_width=True):
             if d.get("draft_id"):
                 api("cancelDraft", silent_error=True, draft_id=d["draft_id"], username=st.session_state.user)
-            st.session_state.draft = None
-            st.session_state.editing = False
+            clear_selection_state(bump_nonce=True)
             st.rerun()
 
         if st.session_state.get("editing"):
             with st.container(border=True):
                 st.markdown("**កែប្រែព័ត៌មានសេចក្តីព្រាង**")
                 subject_edit, counterparty_edit, responsible_edit, notes_edit = _render_edit_fields(d, is_out_draft)
-                if st.button("រក្សាទុកការកែប្រែ និងពិនិត្យម្ដងទៀត", type="primary", key="save_edit_btn"):
+                if st.button("រក្សាទុកការកែប្រែ និងពិនិត្យម្ដងទៀត", type="primary", key=f"save_edit_btn_{nonce}"):
                     res = api("updateDraft", draft_id=d["draft_id"], username=st.session_state.user,
                         subject=subject_edit, counterparty=counterparty_edit, responsible=responsible_edit, notes=notes_edit)
                     st.session_state.draft = normalize_draft(res.get("draft") or res.get("data") or {})
@@ -969,13 +1073,13 @@ def staff_page():
             show_record(r)
 
     with st.container(border=True):
-        doc_type = st.radio("ជ្រើសរើសប្រភេទលិខិត", ["លិខិតចេញ", "លិខិតចូល"], horizontal=True, key="new_doc_type")
+        doc_type = st.radio("ជ្រើសរើសប្រភេទលិខិត", ["លិខិតចេញ", "លិខិតចូល"], horizontal=True, key=f"new_doc_type_{nonce}")
         is_outgoing = doc_type == "លិខិតចេញ"
         cp_label = "កន្លែងទទួល *" if is_outgoing else "អង្គភាពផ្ញើ *"
         cp_options = RECEIVER_OPTIONS if is_outgoing else SENDER_OPTIONS
 
         if is_outgoing:
-            subject = st.text_area("កម្មវត្ថុ / ខ្លឹមសារលិខិត *", height=80, placeholder="ឧ. របាយការណ៍..., លិខិតអញ្ជើញ..., សំណើ...", key="new_subject")
+            subject = st.text_area("កម្មវត្ថុ / ខ្លឹមសារលិខិត *", height=80, placeholder="ឧ. របាយការណ៍..., លិខិតអញ្ជើញ..., សំណើ...", key=f"new_subject_{nonce}")
             counterparty = render_dropdown_or_custom(
                 cp_label,
                 cp_options,
@@ -987,9 +1091,9 @@ def staff_page():
                 cp_label,
                 cp_options,
                 key_prefix="new_cp_in",
-                placeholder="ឧ. រសួង ស្ថាប័ន មន្ទីរ អង្គភាព...",
+                placeholder="ឧ. ក្រសួង ស្ថាប័ន មន្ទីរ អង្គភាព...",
             )
-            subject = st.text_area("កម្មវត្ថុ / ខ្លឹមសារលិខិត *", height=80, placeholder="ឧ. របាយការណ៍..., លិខិតអញ្ជើញ..., សំណើ...", key="new_subject")
+            subject = st.text_area("កម្មវត្ថុ / ខ្លឹមសារលិខិត *", height=80, placeholder="ឧ. របាយការណ៍..., លិខិតអញ្ជើញ..., សំណើ...", key=f"new_subject_{nonce}")
 
         c1, c2 = st.columns([1, 1.3])
         with c1:
@@ -1000,9 +1104,9 @@ def staff_page():
                 placeholder="ឈ្មោះអ្នករៀបចំឯកសារ",
             )
         with c2:
-            notes = st.text_input("កំណត់សម្គាល់", placeholder="ឧ. ជាចំនួន..., / ភ្ជាប់ឧបសម្ព័ន្ធ...", key="new_notes")
+            notes = st.text_input("កំណត់សម្គាល់", placeholder="ឧ. ជាចំនួន..., / ភ្ជាប់ឧបសម្ព័ន្ធ...", key=f"new_notes_{nonce}")
 
-        submit = st.button("ស្នើលេខចេញ" if is_outgoing else "ចុះបញ្ជីលិខិតចូល", type="primary", use_container_width=True, key="new_submit_btn")
+        submit = st.button("ស្នើលេខចេញ" if is_outgoing else "ចុះបញ្ជីលិខិតចូល", type="primary", use_container_width=True, key=f"new_submit_btn_{nonce}")
         if submit:
             missing = [n for n, v in [(cp_label, counterparty), ("អ្នកទទួលខុសត្រូវ(រៀបចំឯកសារ) ***", responsible), ("កម្មវត្ថុ / ខ្លឹមសារលិខិត", subject)] if not v.strip()]
             if missing:
@@ -1036,18 +1140,20 @@ def staff_page():
                     rec["target_sheet"] = rec.get("targetSheet") or "Incoming"
                     send_telegram_notify(format_record_telegram_message(rec, is_outgoing=False))
                     st.session_state.last_confirmed = rec
+                    st.session_state.form_nonce = get_form_nonce() + 1
                     st.rerun()
 
 
 def admin_page():
     st.markdown('<div class="doc-title">ផ្ទាំងគ្រប់គ្រង Admin</div>', unsafe_allow_html=True)
+    nonce = get_form_nonce()
     t1, t2, t3 = st.tabs(["ការកំណត់លេខ", "បញ្ជីលិខិតផ្លូវការ (ចេញ / ចូល)", "សំណើកែតម្រូវ"])
 
     with t1:
         s_res = api("getSettings")
         s = s_res.get("settings") or s_res.get("data") or {}
         with st.container(border=True):
-            with st.form("settings"):
+            with st.form(f"settings_{nonce}"):
                 prefix = st.text_input("អក្សរកាត់សម្រាប់តែលិខិតចេញ (ORG_SUFFIX)", s.get("ORG_SUFFIX") or s.get("prefix") or "ក.រ.គ./២៦")
                 year = st.text_input("ឆ្នាំខ្លី (CURRENT_YEAR)", str(s.get("CURRENT_YEAR") or s.get("year_short") or "២៧"))
                 c1, c2 = st.columns(2)
@@ -1065,7 +1171,7 @@ def admin_page():
             tg_cfg = st.secrets.get("telegram", {})
             has_tg = bool(str(tg_cfg.get("bot_token") or "").strip() and str(tg_cfg.get("chat_id") or "").strip())
             st.caption("ស្ថានភាព Secrets៖ " + ("បានកំណត់ `[telegram]` រួចរាល់" if has_tg else "មិនទាន់បានកំណត់ `[telegram]`"))
-            if st.button("📲 សាកល្បងផ្ញើសារ Telegram", key="btn_test_telegram"):
+            if st.button("📲 សាកល្បងផ្ញើសារ Telegram", key=f"btn_test_telegram_{nonce}"):
                 now_str = datetime.now().strftime("%d-%b-%Y %H:%M:%S")
                 test_msg = (
                     "<b>🔔 សាកល្បងជូនដំណឹង Telegram</b>\n"
@@ -1090,7 +1196,7 @@ def admin_page():
             st.session_state.admin_form_ver = 0
 
         v = st.session_state.admin_form_ver
-        with st.form("admin_search_form", clear_on_submit=False):
+        with st.form(f"admin_search_form_{nonce}", clear_on_submit=False):
             col_search, col_from, col_to, col_find, col_clear = st.columns(
                 [3.4, 1.35, 1.35, 0.72, 0.72],
                 vertical_alignment="bottom",
@@ -1100,21 +1206,21 @@ def admin_page():
                     "ស្វែងរក",
                     value=st.session_state.admin_filters["keyword"],
                     placeholder="លេខលិខិត, កម្មវត្ថុ, អង្គភាព...",
-                    key=f"admin_kw_{v}",
+                    key=f"admin_kw_{nonce}_{v}",
                 )
             with col_from:
                 f_start = st.date_input(
                     "ពីថ្ងៃទី",
                     value=st.session_state.admin_filters["start_date"],
                     format="DD-MM-YYYY",
-                    key=f"admin_start_{v}",
+                    key=f"admin_start_{nonce}_{v}",
                 )
             with col_to:
                 f_end = st.date_input(
                     "ដល់ថ្ងៃទី",
                     value=st.session_state.admin_filters["end_date"],
                     format="DD-MM-YYYY",
-                    key=f"admin_end_{v}",
+                    key=f"admin_end_{nonce}_{v}",
                 )
             with col_find:
                 submitted = st.form_submit_button("ស្វែងរក", type="primary", use_container_width=True, help="ស្វែងរក")
@@ -1180,7 +1286,7 @@ def admin_page():
         with m_save:
             st.markdown('<div class="compact-save-popover" style="padding-top: 4px;">', unsafe_allow_html=True)
             with st.popover("💾", help="រក្សាទុក / នាំចេញរបាយការណ៍"):
-                if st.button("📄 PDF", use_container_width=True, key="pop_export_pdf"):
+                if st.button("📄 PDF", use_container_width=True, key=f"pop_export_pdf_{nonce}"):
                     st.session_state.trigger_pdf_once = True
                     st.rerun()
                 try:
@@ -1190,7 +1296,7 @@ def admin_page():
                         file_name=f"document_report_{date.today().isoformat()}.docx",
                         mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
                         use_container_width=True,
-                        key="pop_export_word",
+                        key=f"pop_export_word_{nonce}",
                     )
                 except ModuleNotFoundError:
                     st.caption("ខ្វះ python-docx")
@@ -1201,7 +1307,7 @@ def admin_page():
                         file_name=f"document_report_{date.today().isoformat()}.xlsx",
                         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                         use_container_width=True,
-                        key="pop_export_excel",
+                        key=f"pop_export_excel_{nonce}",
                     )
                 except ModuleNotFoundError:
                     st.caption("ខ្វះ openpyxl")
@@ -1228,7 +1334,7 @@ def admin_page():
                 st.write("ចំណុចត្រូវកែ៖", x.get("field") or "—")
                 st.write("តម្លៃថ្មី៖", x.get("requested_value") or x.get("proposedChanges") or "—")
                 st.write("មូលហេតុ៖", x.get("reason") or "—")
-                with st.form("corr_" + cid):
+                with st.form(f"corr_{cid}_{nonce}"):
                     replacement = st.text_input("តម្លៃដែល Admin អនុម័ត", x.get("requested_value") or x.get("proposedChanges") or "")
                     decision = st.radio("លទ្ធផល", ["Approved", "Rejected"], horizontal=True)
                     if st.form_submit_button("ដោះស្រាយ", type="primary"):
@@ -1242,18 +1348,21 @@ if "user" not in st.session_state:
     login()
 else:
     with st.sidebar:
+        render_sidebar_brand()
         st.markdown("## 📘 ប្រព័ន្ធលិខិត")
         st.write("អ្នកប្រើ៖ " + st.session_state.user)
         st.write("តួនាទី៖ " + ("Admin" if st.session_state.role == "admin" else "Staff"))
         st.divider()
         if st.button("🏠 ទំព័រដើម", use_container_width=True, key="sidebar_home_btn"):
-            st.session_state.draft = None
-            st.session_state.editing = False
+            if st.session_state.get("draft") and st.session_state["draft"].get("draft_id"):
+                api("cancelDraft", silent_error=True, draft_id=st.session_state["draft"]["draft_id"], username=st.session_state.user)
+            clear_selection_state(bump_nonce=True)
             st.rerun()
         if st.button("ចាកចេញ", use_container_width=True, key="sidebar_logout_btn"):
             clear_persisted_auth()
             st.rerun()
     admin_page() if st.session_state.role == "admin" else staff_page()
+
 # --- ផ្ទាំងរក្សាសិទ្ធ (Copyright Footer) ---
 st.markdown("---")
 st.markdown(
