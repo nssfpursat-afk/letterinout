@@ -5,6 +5,7 @@ import html
 import io
 import json
 import re
+import uuid
 import pandas as pd
 import requests
 import streamlit as st
@@ -20,13 +21,13 @@ st.set_page_config(
 # ព័ត៌មានអង្គភាព & ឡូហ្គូ (កែតាមតម្រូវការ)
 # =========================================================
 ORG_NAME_KH = "សាខា ប.ស.ស. ខេត្តពោធិ៍សាត់"
-# ប្រើ raw.githubusercontent.com ជំនួស /blob/ (បើ repo ប្រើ branch main សូមប្តូរ master -> main)
 ORG_LOGO_URL = "https://raw.githubusercontent.com/nssfpursat-afk/letterinout/master/nssf_logo.png"
 ORG_LOGO_FALLBACK_URL = "https://raw.githubusercontent.com/nssfpursat-afk/letterinout/main/nssf_logo.png"
 
 # =========================================================
 # បញ្ជីជម្រើស Dropdown (បញ្ចូលឈ្មោះគំរូស្រាប់ — កែជាឈ្មោះពិតពេលក្រោយ)
 # =========================================================
+BLANK_OPTION = "— សូមជ្រើសរើស —"
 CUSTOM_OPTION = "ផ្សេងៗ (បញ្ចូលដោយខ្លួនឯង)..."
 
 RECEIVER_OPTIONS = [
@@ -93,10 +94,14 @@ def _sign_session(username: str, role: str) -> str:
     return hmac.new(_auth_secret_key(), msg, hashlib.sha256).hexdigest()[:24]
 
 
-def get_form_nonce() -> int:
-    if "form_nonce" not in st.session_state:
-        st.session_state.form_nonce = 0
-    return st.session_state.form_nonce
+def _bump_epoch():
+    st.session_state["session_epoch"] = uuid.uuid4().hex[:8]
+
+
+def get_form_nonce() -> str:
+    if "session_epoch" not in st.session_state:
+        _bump_epoch()
+    return str(st.session_state["session_epoch"])
 
 
 def clear_selection_state(bump_nonce: bool = True):
@@ -122,13 +127,12 @@ def clear_selection_state(bump_nonce: bool = True):
         st.session_state.pop(k, None)
 
     if bump_nonce:
-        st.session_state.form_nonce = st.session_state.get("form_nonce", 0) + 1
+        _bump_epoch()
 
 
 def set_persisted_auth(username: str, role: str):
-    next_nonce = st.session_state.get("form_nonce", 0) + 1
     st.session_state.clear()
-    st.session_state.form_nonce = next_nonce
+    _bump_epoch()
     st.session_state.user = username
     st.session_state.role = role
     for qp in ["u", "r", "s"]:
@@ -137,9 +141,8 @@ def set_persisted_auth(username: str, role: str):
 
 
 def clear_persisted_auth():
-    next_nonce = st.session_state.get("form_nonce", 0) + 1
     st.session_state.clear()
-    st.session_state.form_nonce = next_nonce
+    _bump_epoch()
     for qp in ["u", "r", "s"]:
         if qp in st.query_params:
             del st.query_params[qp]
@@ -149,8 +152,8 @@ def restore_auth_from_query():
     for qp in ["u", "r", "s"]:
         if qp in st.query_params:
             del st.query_params[qp]
-    if "form_nonce" not in st.session_state:
-        st.session_state.form_nonce = 0
+    if "session_epoch" not in st.session_state:
+        _bump_epoch()
 
 
 def render_sidebar_brand():
@@ -721,7 +724,7 @@ def render_dropdown_or_custom(
 ):
     nonce = get_form_nonce()
     clean_options = [str(x).strip() for x in options if str(x).strip()]
-    choices = clean_options + [CUSTOM_OPTION]
+    choices = [BLANK_OPTION] + clean_options + [CUSTOM_OPTION]
 
     init_val = str(initial_value or "").strip()
     if init_val and init_val in clean_options:
@@ -731,7 +734,7 @@ def render_dropdown_or_custom(
         default_choice = CUSTOM_OPTION
         default_custom = init_val
     else:
-        default_choice = clean_options[0] if clean_options else CUSTOM_OPTION
+        default_choice = BLANK_OPTION
         default_custom = ""
 
     sel_key = f"{key_prefix}_{nonce}_sel"
@@ -750,6 +753,8 @@ def render_dropdown_or_custom(
             key=txt_key,
         )
         return custom_val.strip()
+    if selected == BLANK_OPTION:
+        return ""
     return selected.strip()
 
 
