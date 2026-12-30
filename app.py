@@ -971,7 +971,7 @@ def staff_page():
     with st.container(border=True):
         doc_type = st.radio("ជ្រើសរើសប្រភេទលិខិត", ["លិខិតចេញ", "លិខិតចូល"], horizontal=True, key="new_doc_type")
         is_outgoing = doc_type == "លិខិតចេញ"
-        cp_label = "កន្លែងទទួល *" if is_outgoing else "អង្គភាពផ្ញើ"
+        cp_label = "កន្លែងទទួល *" if is_outgoing else "អង្គភាពផ្ញើ *"
         cp_options = RECEIVER_OPTIONS if is_outgoing else SENDER_OPTIONS
 
         if is_outgoing:
