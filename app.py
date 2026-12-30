@@ -22,23 +22,23 @@ st.set_page_config(
 CUSTOM_OPTION = "ផ្សេងៗ (បញ្ចូលដោយខ្លួនឯង)..."
 
 RECEIVER_OPTIONS = [
-    "ក្រុមហ៊ុន ABC",
-    "ក្រសួងការពារជាតិ",
-    "ក្រសួងសេដ្ឋកិច្ច និងហិរញ្ញវត្ថុ",
-    "រដ្ឋបាលខេត្តពោធិ៍សាត់",
+    "នាយកដ្ឋានអធិការកិច្ចសន្តិសុខសង្គម",
+    "នាយកដ្ឋានបញ្ជិកា និងភាគទាន",
+    "នាយកដ្ឋានរដ្ឋបាល​ និងគ្រប់គ្រងធនធានមនុស្ស",
+    "នាយកដ្ឋានគោលនយោបាយសន្តិសុខសង្គម",
 ]
 
 SENDER_OPTIONS = [
-    "ក្រុមហ៊ុន ABC",
-    "ក្រសួងការពារជាតិ",
-    "ក្រសួងការងារ និងបណ្តុះបណ្តាលវិជ្ជាជីវៈ",
-    "ប.ស.ស. រាជធានីភ្នំពេញ",
+    "រដ្ឋបាលខេត្តពោធិ៍សាត់",
+    "មន្ទីរការងារ និងបណ្តុះបណ្តាលវិជ្ជាជីវៈខេត្តពោធិ៍សាត់",
 ]
 
 OWNER_OPTIONS = [
-    "លោក ក",
-    "លោក ខ",
-    "លោកស្រី គ",
+    "លោក ឈន ធារ៉ា",
+    "លោក ស៊ុំ សន",
+    "លោក ឡុង វណ្ណនី",
+    "លោកស្រី វេង វណ្ណា",
+    "លោក សុន​ តុលា",
 ]
 
 EN_MONTHS_SHORT = {
@@ -644,11 +644,11 @@ def show_record(r):
     ordered_items = [
         ("កម្មវត្ថុ / ខ្លឹមសារលិខិត", r.get("subject", ""), True),
         (cp_label, r.get("counterparty") or r.get("senderOrReceiver", ""), False),
-        ("ឈ្មោះម្ចាស់លិខិត", r.get("responsible", ""), False),
+        ("អ្នកទទួលខុសត្រូវ(រៀបចំឯកសារ) ***", r.get("responsible", ""), False),
         ("កំណត់សម្គាល់", r.get("notes", ""), True),
     ] if is_outgoing else [
         (cp_label, r.get("counterparty") or r.get("senderOrReceiver", ""), False),
-        ("ឈ្មោះម្ចាស់លិខិត", r.get("responsible", ""), False),
+        ("អ្នកទទួលខុសត្រូវ(រៀបចំឯកសារ) ***", r.get("responsible", ""), False),
         ("កម្មវត្ថុ / ខ្លឹមសារលិខិត", r.get("subject", ""), True),
         ("កំណត់សម្គាល់", r.get("notes", ""), True),
     ]
@@ -885,7 +885,7 @@ def _render_edit_fields(d, is_outgoing):
         subject_edit = st.text_area("កម្មវត្ថុ / ខ្លឹមសារលិខិត", d.get("subject", ""), height=80, key="edit_subject")
 
     responsible_edit = render_dropdown_or_custom(
-        "ឈ្មោះម្ចាស់លិខិត",
+        "អ្នកទទួលខុសត្រូវ(រៀបចំឯកសារ) ***",
         OWNER_OPTIONS,
         key_prefix=f"edit_resp_{draft_id}",
         initial_value=d.get("responsible", ""),
@@ -971,40 +971,40 @@ def staff_page():
     with st.container(border=True):
         doc_type = st.radio("ជ្រើសរើសប្រភេទលិខិត", ["លិខិតចេញ", "លិខិតចូល"], horizontal=True, key="new_doc_type")
         is_outgoing = doc_type == "លិខិតចេញ"
-        cp_label = "កន្លែងទទួល" if is_outgoing else "អង្គភាពផ្ញើ"
+        cp_label = "កន្លែងទទួល *" if is_outgoing else "អង្គភាពផ្ញើ"
         cp_options = RECEIVER_OPTIONS if is_outgoing else SENDER_OPTIONS
 
         if is_outgoing:
-            subject = st.text_area("កម្មវត្ថុ / ខ្លឹមសារលិខិត", height=80, placeholder="ឧ. លិខិតអញ្ជើញ..., សំណើ...", key="new_subject")
+            subject = st.text_area("កម្មវត្ថុ / ខ្លឹមសារលិខិត *", height=80, placeholder="ឧ. របាយការណ៍..., លិខិតអញ្ជើញ..., សំណើ...", key="new_subject")
             counterparty = render_dropdown_or_custom(
                 cp_label,
                 cp_options,
                 key_prefix="new_cp_out",
-                placeholder="ឧ. ក្រុមហ៊ុន ABC / ក្រសួងការពារជាតិ...",
+                placeholder="ឧ. ក្រសួង ស្ថាប័ន មន្ទីរ អង្គភាព...",
             )
         else:
             counterparty = render_dropdown_or_custom(
                 cp_label,
                 cp_options,
                 key_prefix="new_cp_in",
-                placeholder="ឧ. ក្រុមហ៊ុន ABC / ក្រសួងការពារជាតិ...",
+                placeholder="ឧ. រសួង ស្ថាប័ន មន្ទីរ អង្គភាព...",
             )
-            subject = st.text_area("កម្មវត្ថុ / ខ្លឹមសារលិខិត", height=80, placeholder="ឧ. លិខិតអញ្ជើញ..., សំណើ...", key="new_subject")
+            subject = st.text_area("កម្មវត្ថុ / ខ្លឹមសារលិខិត *", height=80, placeholder="ឧ. របាយការណ៍..., លិខិតអញ្ជើញ..., សំណើ...", key="new_subject")
 
         c1, c2 = st.columns([1, 1.3])
         with c1:
             responsible = render_dropdown_or_custom(
-                "ឈ្មោះម្ចាស់លិខិត",
+                "អ្នកទទួលខុសត្រូវ *",
                 OWNER_OPTIONS,
                 key_prefix="new_resp",
-                placeholder="ឈ្មោះអ្នកចុះហត្ថលេខា",
+                placeholder="ឈ្មោះអ្នករៀបចំឯកសារ",
             )
         with c2:
             notes = st.text_input("កំណត់សម្គាល់", placeholder="ឧ. ជាចំនួន..., / ភ្ជាប់ឧបសម្ព័ន្ធ...", key="new_notes")
 
         submit = st.button("ស្នើលេខចេញ" if is_outgoing else "ចុះបញ្ជីលិខិតចូល", type="primary", use_container_width=True, key="new_submit_btn")
         if submit:
-            missing = [n for n, v in [(cp_label, counterparty), ("ឈ្មោះម្ចាស់លិខិត", responsible), ("កម្មវត្ថុ / ខ្លឹមសារលិខិត", subject)] if not v.strip()]
+            missing = [n for n, v in [(cp_label, counterparty), ("អ្នកទទួលខុសត្រូវ(រៀបចំឯកសារ) ***", responsible), ("កម្មវត្ថុ / ខ្លឹមសារលិខិត", subject)] if not v.strip()]
             if missing:
                 st.error("សូមបំពេញ៖ " + " ។ ".join(missing))
             else:
