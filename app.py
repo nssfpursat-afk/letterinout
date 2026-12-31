@@ -1407,7 +1407,7 @@ else:
         render_sidebar_brand()
         st.markdown("## 📘 ប្រព័ន្ធចុះបញ្ជីលេខលិខិត")
         st.write("អ្នកប្រើ៖ " + st.session_state.user)
-        st.write("តួនាទី៖ " + ("មន្ត្រីរដ្ឋបាល" if st.session_state.role == "staff" else "អ្នករៀបចំឯកសារ"))
+        st.write("តួនាទី៖ " + ("Admin" if st.session_state.role == "មន្ត្រីរដ្ឋបាល" else "អ្នករៀបចំឯកសារ"))
         st.divider()
         if st.button("🏠 ទំព័រដើម", use_container_width=True, key="sidebar_home_btn"):
             if st.session_state.get("draft") and st.session_state["draft"].get("draft_id"):
