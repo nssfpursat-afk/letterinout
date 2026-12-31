@@ -989,24 +989,30 @@ def build_word_bytes(records, outgoing_count, incoming_count, keyword="", mode: 
     from docx.oxml import parse_xml
     from docx.oxml.ns import qn
 
+    W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+
     out_groups, in_groups, _, _ = _split_and_group_by_date(records)
     doc = Document()
 
     def _set_cell_borders(cell):
         tcPr = cell._tc.get_or_add_tcPr()
+        for existing in tcPr.findall(qn("w:tcBorders")):
+            tcPr.remove(existing)
         tcBorders = parse_xml(
-            '<w:tcBorders %s>'
+            f'<w:tcBorders xmlns:w="{W_NS}">'
             '<w:top w:val="single" w:sz="6" w:space="0" w:color="0F172A"/>'
             '<w:left w:val="single" w:sz="6" w:space="0" w:color="0F172A"/>'
             '<w:bottom w:val="single" w:sz="6" w:space="0" w:color="0F172A"/>'
             '<w:right w:val="single" w:sz="6" w:space="0" w:color="0F172A"/>'
-            '</w:tcBorders>' % qn("xmlns:w")
+            '</w:tcBorders>'
         )
         tcPr.append(tcBorders)
 
     def _set_cell_shading(cell, fill_hex):
         tcPr = cell._tc.get_or_add_tcPr()
-        shd = parse_xml(f'<w:shd {qn("xmlns:w")}w:fill="{fill_hex}"/>')
+        for existing in tcPr.findall(qn("w:shd")):
+            tcPr.remove(existing)
+        shd = parse_xml(f'<w:shd xmlns:w="{W_NS}" w:fill="{fill_hex}"/>')
         tcPr.append(shd)
 
     def _add_report_section(title_text, headers, groups, is_outgoing):
