@@ -1,9 +1,11 @@
 from datetime import date, datetime
+import base64
 import hashlib
 import hmac
 import html
 import io
 import json
+from pathlib import Path
 import re
 import uuid
 import pandas as pd
@@ -21,6 +23,7 @@ st.set_page_config(
 # ព័ត៌មានអង្គភាព & ឡូហ្គូ (កែតាមតម្រូវការ)
 # =========================================================
 ORG_NAME_KH = "សាខា ប.ស.ស. ខេត្តពោធិ៍សាត់"
+ORG_LOGO_FILE = "nssf_logo.png"
 ORG_LOGO_URL = "https://raw.githubusercontent.com/nssfpursat-afk/letterinout/master/nssf_logo.png"
 ORG_LOGO_FALLBACK_URL = "https://raw.githubusercontent.com/nssfpursat-afk/letterinout/main/nssf_logo.png"
 
@@ -156,12 +159,45 @@ def restore_auth_from_query():
         _bump_epoch()
 
 
+@st.cache_data(show_spinner=False)
+def _load_logo_data_uri(logo_file: str) -> str:
+    try:
+        path = Path(__file__).resolve().parent / logo_file
+        if not path.exists():
+            path = Path(logo_file)
+        if path.exists() and path.is_file():
+            raw = path.read_bytes()
+            ext = path.suffix.lower()
+            mime = {
+                ".png": "image/png",
+                ".jpg": "image/jpeg",
+                ".jpeg": "image/jpeg",
+                ".webp": "image/webp",
+                ".gif": "image/gif",
+            }.get(ext, "image/png")
+            b64 = base64.b64encode(raw).decode("ascii")
+            return f"data:{mime};base64,{b64}"
+    except Exception:
+        pass
+    return ""
+
+
 def render_sidebar_brand():
     safe_org = html.escape(ORG_NAME_KH)
+    logo_src = _load_logo_data_uri(ORG_LOGO_FILE)
     logo_url = str(ORG_LOGO_URL or "").strip()
     fallback_url = str(ORG_LOGO_FALLBACK_URL or "").strip()
 
-    if logo_url:
+    if logo_src:
+        safe_src = html.escape(logo_src, quote=True)
+        brand_html = f"""
+        <div class="sidebar-brand">
+            <img src="{safe_src}" alt="{safe_org}" class="sidebar-logo-img" />
+            <div class="sidebar-logo-badge" style="display:none;">ប.ស.ស.</div>
+            <div class="sidebar-org-name">{safe_org}</div>
+        </div>
+        """
+    elif logo_url:
         safe_url = html.escape(logo_url, quote=True)
         safe_fallback = html.escape(fallback_url, quote=True)
         onerror_js = (
@@ -394,39 +430,40 @@ section.main > div.block-container {
     flex-direction: column;
     align-items: center;
     text-align: center;
-    padding: 10px 8px 12px 8px;
-    margin-bottom: 8px;
+    padding: 12px 10px 14px 10px;
+    margin-bottom: 10px;
     background: rgba(255, 255, 255, 0.07);
     border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 12px;
+    border-radius: 14px;
 }
 .sidebar-logo-img {
-    width: 68px;
-    height: 68px;
+    width: 112px;
+    height: 112px;
+    max-width: 100%;
     object-fit: contain;
-    border-radius: 12px;
+    border-radius: 14px;
     background: #ffffff;
-    padding: 4px;
-    margin-bottom: 8px;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+    padding: 6px;
+    margin-bottom: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 .sidebar-logo-badge {
-    width: 60px;
-    height: 60px;
+    width: 96px;
+    height: 96px;
     border-radius: 50%;
     background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
     color: var(--navy-dark);
     font-weight: 700;
-    font-size: 16px;
+    font-size: 22px;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
     border: 2px solid rgba(255, 255, 255, 0.85);
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 .sidebar-org-name {
-    font-size: 13.5px;
+    font-size: 14.5px;
     font-weight: 700;
     color: #fef3c7 !important;
     line-height: 1.5;
