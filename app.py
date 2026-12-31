@@ -92,6 +92,29 @@ def clean_doc_number(doc_no):
     return s or "—"
 
 
+def _extract_signer(r: dict) -> str:
+    """ទាញឈ្មោះ ប្រធានអង្គភាព / អ្នកចុះហត្ថលេខា ពី record គ្រប់ទម្រង់ key។"""
+    if not isinstance(r, dict):
+        return ""
+    keys = (
+        "responsible",
+        "signer",
+        "signatory",
+        "signer_name",
+        "signerName",
+        "head_of_unit",
+        "headOfUnit",
+        "unit_head",
+        "approver",
+        "leader",
+    )
+    for k in keys:
+        val = r.get(k)
+        if val is not None and str(val).strip():
+            return str(val).strip()
+    return ""
+
+
 def _auth_secret_key() -> bytes:
     token = str(st.secrets.get("app", {}).get("api_token", "default-secret-key"))
     return token.encode("utf-8")
@@ -314,12 +337,12 @@ def send_telegram_notify(text: str, return_detail: bool = False):
 def format_record_telegram_message(rec: dict, is_outgoing: bool) -> str:
     doc_label = "📤 លិខិតចេញ (Outgoing)" if is_outgoing else "📥 លិខិតចូល (Incoming)"
     cp_label = "កន្លែងទទួល" if is_outgoing else "ក្រសួង មន្ទីរ-អង្គភាព"
-    resp_label = "អ្នកចុះហត្ថលេខា"
+    resp_label = "ប្រធានអង្គភាព / អ្នកចុះហត្ថលេខា"
     doc_no = html.escape(clean_doc_number(rec.get("document_no") or rec.get("docNumber") or ""))
     doc_date = html.escape(format_date_display(rec.get("date") or rec.get("docDate") or ""))
     subject = html.escape(str(rec.get("subject") or "—"))
     cp = html.escape(str(rec.get("counterparty") or rec.get("senderOrReceiver") or "—"))
-    resp = html.escape(str(rec.get("responsible") or "—"))
+    resp = html.escape(_extract_signer(rec) or "—")
     notes = html.escape(str(rec.get("notes") or "—"))
     by = html.escape(str(rec.get("created_by") or st.session_state.get("user") or "—"))
     return (
@@ -781,6 +804,7 @@ def normalize_draft(raw):
     d["date"] = format_date_display(d.get("date") or d.get("docDate") or "")
     d["doc_type"] = to_khmer_doc_type(d.get("doc_type") or d.get("docType") or "")
     d["counterparty"] = d.get("counterparty") or d.get("senderOrReceiver") or ""
+    d["responsible"] = _extract_signer(d)
     d["notes"] = d.get("notes") or ""
     d["created_by"] = d.get("created_by") or d.get("requestedBy") or st.session_state.get("user", "")
     return d
@@ -832,15 +856,16 @@ def render_dropdown_or_custom(
 def show_record(r):
     is_outgoing = normalize_doc_code(r.get("doc_type") or r.get("docType")) == "OUTGOING"
     cp_label = "កន្លែងទទួល" if is_outgoing else "ក្រសួង មន្ទីរ-អង្គភាព"
-    resp_label = "អ្នកចុះហត្ថលេខា *"
+    resp_label = "ប្រធានអង្គភាព / អ្នកចុះហត្ថលេខា *"
+    signer_val = _extract_signer(r)
     ordered_items = [
         ("កម្មវត្ថុ / ខ្លឹមសារលិខិត", r.get("subject", ""), True),
         (cp_label, r.get("counterparty") or r.get("senderOrReceiver", ""), False),
-        (resp_label, r.get("responsible", ""), False),
+        (resp_label, signer_val, False),
         ("កំណត់សម្គាល់", r.get("notes", ""), True),
     ] if is_outgoing else [
         (cp_label, r.get("counterparty") or r.get("senderOrReceiver", ""), False),
-        (resp_label, r.get("responsible", ""), False),
+        (resp_label, signer_val, False),
         ("កម្មវត្ថុ / ខ្លឹមសារលិខិត", r.get("subject", ""), True),
         ("កំណត់សម្គាល់", r.get("notes", ""), True),
     ]
@@ -894,7 +919,7 @@ def _record_fields(r, is_outgoing: bool):
     doc_no = to_khmer_digits(clean_doc_number(r.get("docNumber") or r.get("document_no") or ""))
     subject = str(r.get("subject") or "—").strip() or "—"
     unit = str(r.get("senderOrReceiver") or r.get("counterparty") or "—").strip() or "—"
-    signer = str(r.get("responsible") or r.get("signer") or "").strip()
+    signer = _extract_signer(r)
     notes = str(r.get("notes") or r.get("note") or "").strip()
     if is_outgoing:
         return [doc_no, subject, unit, signer, notes]
@@ -964,17 +989,17 @@ def build_excel_bytes(records, mode: str = "split"):
     if mode == "outgoing":
         ws = wb.active
         ws.title = "លិខិតចេញ"
-        _write_sheet(ws, "របាយការណ៍ចុះបញ្ជីលិខិតចេញ", out_headers, out_groups, True, [16, 44, 28, 22, 20])
+        _write_sheet(ws, "របាយការណ៍ចុះបញ្ជីលិខិតចេញ", out_headers, out_groups, True, [16, 44, 28, 24, 20])
     elif mode == "incoming":
         ws = wb.active
         ws.title = "លិខិតចូល"
-        _write_sheet(ws, "របាយការណ៍ចុះបញ្ជីលិខិតចូល", in_headers, in_groups, False, [16, 28, 44, 22, 20])
+        _write_sheet(ws, "របាយការណ៍ចុះបញ្ជីលិខិតចូល", in_headers, in_groups, False, [16, 28, 44, 24, 20])
     else:
         ws_in = wb.active
         ws_in.title = "លិខិតចូល"
-        _write_sheet(ws_in, "របាយការណ៍ចុះបញ្ជីលិខិតចូល", in_headers, in_groups, False, [16, 28, 44, 22, 20])
+        _write_sheet(ws_in, "របាយការណ៍ចុះបញ្ជីលិខិតចូល", in_headers, in_groups, False, [16, 28, 44, 24, 20])
         ws_out = wb.create_sheet(title="លិខិតចេញ")
-        _write_sheet(ws_out, "របាយការណ៍ចុះបញ្ជីលិខិតចេញ", out_headers, out_groups, True, [16, 44, 28, 22, 20])
+        _write_sheet(ws_out, "របាយការណ៍ចុះបញ្ជីលិខិតចេញ", out_headers, out_groups, True, [16, 44, 28, 24, 20])
 
     buf = io.BytesIO()
     wb.save(buf)
@@ -1131,6 +1156,7 @@ def edit_dialog(record: dict, doc_type: str):
     doc_date = record.get("docDate") or record.get("date") or record.get("doc_date") or ""
     subject = record.get("subject") or ""
     unit = record.get("senderOrReceiver") or record.get("counterparty") or record.get("unit") or ""
+    signer = _extract_signer(record)
     note = record.get("notes") or record.get("note") or record.get("remarks") or ""
     status = record.get("status") or "CONFIRMED"
 
@@ -1139,6 +1165,7 @@ def edit_dialog(record: dict, doc_type: str):
         new_doc_date = st.text_input("កាលបរិច្ឆេទ", value=str(format_date_display(doc_date)))
         new_subject = st.text_area("កម្មវត្ថុ", value=str(subject), height=80)
         new_unit = st.text_input("កន្លែងទទួល / ក្រសួង មន្ទីរ-អង្គភាព", value=str(unit))
+        new_signer = st.text_input("ប្រធានអង្គភាព / អ្នកចុះហត្ថលេខា", value=str(signer))
         new_note = st.text_area("កំណត់សម្គាល់", value=str(note), height=70)
         if st.form_submit_button("💾 រក្សាទុកការកែប្រែ", type="primary"):
             api(
@@ -1152,6 +1179,8 @@ def edit_dialog(record: dict, doc_type: str):
                 docDate=new_doc_date.strip(),
                 subject=new_subject.strip(),
                 senderOrReceiver=new_unit.strip(),
+                responsible=new_signer.strip(),
+                signer=new_signer.strip(),
                 notes=new_note.strip(),
                 status=status,
             )
@@ -1194,6 +1223,7 @@ def render_doc_table(rows, doc_type: str):
         doc_date = format_date_display(row.get("docDate") or row.get("date") or row.get("doc_date") or "")
         subject = str(row.get("subject") or "—")
         unit = str(row.get("senderOrReceiver") or row.get("counterparty") or row.get("unit") or "—")
+        signer = _extract_signer(row) or "—"
         note = str(row.get("notes") or row.get("note") or row.get("remarks") or "—")
 
         table_rows.append({
@@ -1201,6 +1231,7 @@ def render_doc_table(rows, doc_type: str):
             "កាលបរិច្ឆេទ": doc_date,
             "កម្មវត្ថុ": subject,
             cp_col_name: unit,
+            "អ្នកចុះហត្ថលេខា": signer,
             "កំណត់សម្គាល់": note,
         })
         label = f"{doc_no} — {subject[:40]}"
@@ -1215,9 +1246,10 @@ def render_doc_table(rows, doc_type: str):
         column_config={
             "លេខលិខិត": st.column_config.TextColumn("លេខលិខិត", width=180),
             "កាលបរិច្ឆេទ": st.column_config.TextColumn("កាលបរិច្ឆេទ", width=130),
-            "កម្មវត្ថុ": st.column_config.TextColumn("កម្មវត្ថុ", width=260),
+            "កម្មវត្ថុ": st.column_config.TextColumn("កម្មវត្ថុ", width=250),
             cp_col_name: st.column_config.TextColumn(cp_col_name, width=160),
-            "កំណត់សម្គាល់": st.column_config.TextColumn("កំណត់សម្គាល់", width=160),
+            "អ្នកចុះហត្ថលេខា": st.column_config.TextColumn("អ្នកចុះហត្ថលេខា", width=170),
+            "កំណត់សម្គាល់": st.column_config.TextColumn("កំណត់សម្គាល់", width=150),
         },
     )
 
@@ -1264,6 +1296,7 @@ def login():
 def _render_edit_fields(d, is_outgoing):
     nonce = get_form_nonce()
     draft_id = str(d.get("draft_id") or "draft")
+    initial_signer = _extract_signer(d)
 
     if is_outgoing:
         subject_edit = st.text_area("កម្មវត្ថុ / ខ្លឹមសារលិខិត", d.get("subject", ""), height=80, key=f"edit_subject_{nonce}")
@@ -1275,11 +1308,11 @@ def _render_edit_fields(d, is_outgoing):
             placeholder="ឧ. ក្រសួង ស្ថាប័ន មន្ទីរ អង្គភាព...",
         )
         responsible_edit = render_dropdown_or_custom(
-            "អ្នកចុះហត្ថលេខា *",
+            "ប្រធានអង្គភាព / អ្នកចុះហត្ថលេខា *",
             OWNER_OPTIONS,
             key_prefix=f"edit_resp_{draft_id}",
-            initial_value=d.get("responsible", ""),
-            placeholder="ឈ្មោះអ្នកចុះហត្ថលេខា",
+            initial_value=initial_signer,
+            placeholder="ឈ្មោះប្រធានអង្គភាព / អ្នកចុះហត្ថលេខា",
         )
     else:
         counterparty_edit = st.text_input(
@@ -1290,9 +1323,9 @@ def _render_edit_fields(d, is_outgoing):
         ).strip()
         subject_edit = st.text_area("កម្មវត្ថុ / ខ្លឹមសារលិខិត", d.get("subject", ""), height=80, key=f"edit_subject_{nonce}")
         responsible_edit = st.text_input(
-            "អ្នកចុះហត្ថលេខា *",
-            value=str(d.get("responsible", "")),
-            placeholder="ឈ្មោះអ្នកចុះហត្ថលេខា",
+            "ប្រធានអង្គភាព / អ្នកចុះហត្ថលេខា *",
+            value=initial_signer,
+            placeholder="ឈ្មោះប្រធានអង្គភាព / អ្នកចុះហត្ថលេខា",
             key=f"edit_resp_in_{draft_id}_{nonce}",
         ).strip()
 
@@ -1337,7 +1370,7 @@ def staff_page():
                 rec.setdefault("doc_type", d.get("doc_type", ""))
                 rec.setdefault("subject", d.get("subject", ""))
                 rec.setdefault("counterparty", d.get("counterparty", ""))
-                rec.setdefault("responsible", d.get("responsible", ""))
+                rec.setdefault("responsible", _extract_signer(rec) or d.get("responsible", ""))
                 rec.setdefault("notes", d.get("notes", ""))
                 rec.setdefault("created_by", d.get("created_by", st.session_state.user))
                 rec["target_sheet"] = rec.get("targetSheet") or ("Outgoing" if is_out_draft else "Incoming")
@@ -1370,6 +1403,7 @@ def staff_page():
                         subject=subject_edit,
                         counterparty=counterparty_edit,
                         responsible=responsible_edit,
+                        signer=responsible_edit,
                         notes=notes_edit,
                     )
                     st.session_state.draft = normalize_draft(res.get("draft") or res.get("data") or {})
@@ -1399,14 +1433,14 @@ def staff_page():
             c1, c2 = st.columns([1, 1.3])
             with c1:
                 responsible = render_dropdown_or_custom(
-                    "អ្នកចុះហត្ថលេខា *",
+                    "ប្រធានអង្គភាព / អ្នកចុះហត្ថលេខា *",
                     OWNER_OPTIONS,
                     key_prefix="new_resp_out",
-                    placeholder="ឈ្មោះអ្នកចុះហត្ថលេខា",
+                    placeholder="ឈ្មោះប្រធានអង្គភាព / អ្នកចុះហត្ថលេខា",
                 )
             with c2:
                 notes = st.text_input("កំណត់សម្គាល់", placeholder="ឧ. ជាចំនួន..., / ភ្ជាប់ឧបសម្ព័ន្ធ...", key=f"new_notes_{nonce}")
-            resp_required_label = "អ្នកចុះហត្ថលេខា"
+            resp_required_label = "ប្រធានអង្គភាព / អ្នកចុះហត្ថលេខា"
             cp_required_label = "កន្លែងទទួល"
         else:
             counterparty = st.text_input(
@@ -1418,13 +1452,13 @@ def staff_page():
             c1, c2 = st.columns([1, 1.3])
             with c1:
                 responsible = st.text_input(
-                    "អ្នកចុះហត្ថលេខា *",
-                    placeholder="ឈ្មោះអ្នកចុះហត្ថលេខា",
+                    "ប្រធានអង្គភាព / អ្នកចុះហត្ថលេខា *",
+                    placeholder="ឈ្មោះប្រធានអង្គភាព / អ្នកចុះហត្ថលេខា",
                     key=f"new_resp_in_{nonce}",
                 ).strip()
             with c2:
                 notes = st.text_input("កំណត់សម្គាល់", placeholder="ឧ. ជាចំនួន..., / ភ្ជាប់ឧបសម្ព័ន្ធ...", key=f"new_notes_{nonce}")
-            resp_required_label = "អ្នកចុះហត្ថលេខា"
+            resp_required_label = "ប្រធានអង្គភាព / អ្នកចុះហត្ថលេខា"
             cp_required_label = "ក្រសួង មន្ទីរ-អង្គភាព"
 
         submit = st.button("ស្នើលេខចេញ" if is_outgoing else "ចុះបញ្ជីលិខិតចូល", type="primary", use_container_width=True, key=f"new_submit_btn_{nonce}")
@@ -1451,6 +1485,7 @@ def staff_page():
                         subject=subject.strip(),
                         counterparty=counterparty.strip(),
                         responsible=responsible.strip(),
+                        signer=responsible.strip(),
                         notes=notes.strip(),
                     )
                     st.session_state.draft = normalize_draft(res.get("draft") or res.get("data") or {})
@@ -1467,6 +1502,7 @@ def staff_page():
                         subject=subject.strip(),
                         counterparty=counterparty.strip(),
                         responsible=responsible.strip(),
+                        signer=responsible.strip(),
                         notes=notes.strip(),
                     )
                     d_created = normalize_draft(res_draft.get("draft") or res_draft.get("data") or {})
@@ -1479,7 +1515,7 @@ def staff_page():
                     rec.setdefault("doc_type", "លិខិតចូល")
                     rec.setdefault("subject", subject.strip())
                     rec.setdefault("counterparty", counterparty.strip())
-                    rec.setdefault("responsible", responsible.strip())
+                    rec.setdefault("responsible", _extract_signer(rec) or responsible.strip())
                     rec.setdefault("notes", notes.strip())
                     rec.setdefault("created_by", st.session_state.user)
                     rec["target_sheet"] = rec.get("targetSheet") or "Incoming"
