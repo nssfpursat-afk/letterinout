@@ -28,7 +28,7 @@ ORG_LOGO_URL = "https://raw.githubusercontent.com/nssfpursat-afk/letterinout/mas
 ORG_LOGO_FALLBACK_URL = "https://raw.githubusercontent.com/nssfpursat-afk/letterinout/main/nssf_logo.png"
 
 # =========================================================
-# បញ្ជីជម្រើស Dropdown (បញ្ចូលឈ្មោះគំរូស្រាប់ — កែជាឈ្មោះពិតពេលក្រោយ)
+# បញ្ជីជម្រើស Dropdown (សម្រាប់លិខិតចេញ — កែជាឈ្មោះពិតពេលក្រោយ)
 # =========================================================
 BLANK_OPTION = "— សូមជ្រើសរើស —"
 CUSTOM_OPTION = "ផ្សេងៗ (បញ្ចូលដោយខ្លួនឯង)..."
@@ -299,6 +299,7 @@ def send_telegram_notify(text: str, return_detail: bool = False):
 def format_record_telegram_message(rec: dict, is_outgoing: bool) -> str:
     doc_label = "📤 លិខិតចេញ (Outgoing)" if is_outgoing else "📥 លិខិតចូល (Incoming)"
     cp_label = "កន្លែងទទួល" if is_outgoing else "អង្គភាពផ្ញើ"
+    resp_label = "អ្នកទទួលខុសត្រូវ (រៀបចំឯកសារ)" if is_outgoing else "ប្រធានអង្គភាព / អ្នកចុះហត្ថលេខា"
     doc_no = html.escape(clean_doc_number(rec.get("document_no") or rec.get("docNumber") or ""))
     doc_date = html.escape(format_date_display(rec.get("date") or rec.get("docDate") or ""))
     subject = html.escape(str(rec.get("subject") or "—"))
@@ -312,7 +313,7 @@ def format_record_telegram_message(rec: dict, is_outgoing: bool) -> str:
         f"• កាលបរិច្ឆេទ៖ {doc_date}\n"
         f"• កម្មវត្ថុ៖ {subject}\n"
         f"• {cp_label}៖ {cp}\n"
-        f"• ម្ចាស់លិខិត៖ {resp}\n"
+        f"• {resp_label}៖ {resp}\n"
         f"• កំណត់សម្គាល់៖ {notes}\n"
         f"• អ្នកបញ្ចូល៖ {by}"
     )
@@ -798,14 +799,15 @@ def render_dropdown_or_custom(
 def show_record(r):
     is_outgoing = normalize_doc_code(r.get("doc_type") or r.get("docType")) == "OUTGOING"
     cp_label = "អ្នកទទួល / អង្គភាពទទួល" if is_outgoing else "អ្នកផ្ញើ / អង្គភាពផ្ញើ"
+    resp_label = "អ្នកទទួលខុសត្រូវ (រៀបចំឯកសារ) *" if is_outgoing else "ប្រធានអង្គភាព / អ្នកចុះហត្ថលេខា *"
     ordered_items = [
         ("កម្មវត្ថុ / ខ្លឹមសារលិខិត", r.get("subject", ""), True),
         (cp_label, r.get("counterparty") or r.get("senderOrReceiver", ""), False),
-        ("អ្នកទទួលខុសត្រូវ (រៀបចំឯកសារ) *", r.get("responsible", ""), False),
+        (resp_label, r.get("responsible", ""), False),
         ("កំណត់សម្គាល់", r.get("notes", ""), True),
     ] if is_outgoing else [
         (cp_label, r.get("counterparty") or r.get("senderOrReceiver", ""), False),
-        ("អ្នកទទួលខុសត្រូវ (រៀបចំឯកសារ) *", r.get("responsible", ""), False),
+        (resp_label, r.get("responsible", ""), False),
         ("កម្មវត្ថុ / ខ្លឹមសារលិខិត", r.get("subject", ""), True),
         ("កំណត់សម្គាល់", r.get("notes", ""), True),
     ]
@@ -1012,7 +1014,7 @@ def login():
                 users = st.secrets.get("users", {})
                 user = users.get(u)
                 if user and user.get("password") == p:
-                    set_persisted_auth(u, str(user.get("role", "អ្នករៀបចំឯកសារ")).lower())
+                    set_persisted_auth(u, str(user.get("role", "staff")).lower())
                     st.rerun()
                 else:
                     st.error("ឈ្មោះអ្នកប្រើប្រាស់ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ។")
@@ -1020,36 +1022,39 @@ def login():
 
 def _render_edit_fields(d, is_outgoing):
     nonce = get_form_nonce()
-    cp_label = "កន្លែងទទួល" if is_outgoing else "អង្គភាពផ្ញើ"
-    cp_options = RECEIVER_OPTIONS if is_outgoing else SENDER_OPTIONS
     draft_id = str(d.get("draft_id") or "draft")
 
     if is_outgoing:
         subject_edit = st.text_area("កម្មវត្ថុ / ខ្លឹមសារលិខិត", d.get("subject", ""), height=80, key=f"edit_subject_{nonce}")
         counterparty_edit = render_dropdown_or_custom(
-            cp_label,
-            cp_options,
+            "កន្លែងទទួល",
+            RECEIVER_OPTIONS,
             key_prefix=f"edit_cp_{draft_id}",
             initial_value=d.get("counterparty", ""),
             placeholder="ឧ. ក្រសួង ស្ថាប័ន មន្ទីរ អង្គភាព...",
+        )
+        responsible_edit = render_dropdown_or_custom(
+            "អ្នកទទួលខុសត្រូវ (រៀបចំឯកសារ) *",
+            OWNER_OPTIONS,
+            key_prefix=f"edit_resp_{draft_id}",
+            initial_value=d.get("responsible", ""),
+            placeholder="ឈ្មោះអ្នករៀបចំឯកសារ",
         )
     else:
-        counterparty_edit = render_dropdown_or_custom(
-            cp_label,
-            cp_options,
-            key_prefix=f"edit_cp_{draft_id}",
-            initial_value=d.get("counterparty", ""),
-            placeholder="ឧ. ក្រសួង ស្ថាប័ន មន្ទីរ អង្គភាព...",
-        )
+        counterparty_edit = st.text_input(
+            "អង្គភាពផ្ញើ *",
+            value=str(d.get("counterparty", "")),
+            placeholder="វាយបញ្ចូលឈ្មោះអង្គភាពផ្ញើដោយផ្ទាល់...",
+            key=f"edit_cp_in_{draft_id}_{nonce}",
+        ).strip()
         subject_edit = st.text_area("កម្មវត្ថុ / ខ្លឹមសារលិខិត", d.get("subject", ""), height=80, key=f"edit_subject_{nonce}")
+        responsible_edit = st.text_input(
+            "ប្រធានអង្គភាព / អ្នកចុះហត្ថលេខា *",
+            value=str(d.get("responsible", "")),
+            placeholder="ឈ្មោះប្រធានអង្គភាព (ម្ចាស់លិខិត) ដែលចុះហត្ថលេខា",
+            key=f"edit_resp_in_{draft_id}_{nonce}",
+        ).strip()
 
-    responsible_edit = render_dropdown_or_custom(
-        "អ្នកទទួលខុសត្រូវ (រៀបចំឯកសារ) *",
-        OWNER_OPTIONS,
-        key_prefix=f"edit_resp_{draft_id}",
-        initial_value=d.get("responsible", ""),
-        placeholder="ឈ្មោះអ្នកចុះហត្ថលេខា",
-    )
     notes_edit = st.text_input("កំណត់សម្គាល់", d.get("notes", ""), key=f"edit_notes_{nonce}")
     return subject_edit, counterparty_edit, responsible_edit, notes_edit
 
@@ -1131,40 +1136,55 @@ def staff_page():
     with st.container(border=True):
         doc_type = st.radio("ជ្រើសរើសប្រភេទលិខិត", ["លិខិតចេញ", "លិខិតចូល"], horizontal=True, key=f"new_doc_type_{nonce}")
         is_outgoing = doc_type == "លិខិតចេញ"
-        cp_label = "កន្លែងទទួល *" if is_outgoing else "អង្គភាពផ្ញើ *"
-        cp_options = RECEIVER_OPTIONS if is_outgoing else SENDER_OPTIONS
 
         if is_outgoing:
             subject = st.text_area("កម្មវត្ថុ / ខ្លឹមសារលិខិត *", height=80, placeholder="ឧ. របាយការណ៍..., លិខិតអញ្ជើញ..., សំណើ...", key=f"new_subject_{nonce}")
             counterparty = render_dropdown_or_custom(
-                cp_label,
-                cp_options,
+                "កន្លែងទទួល *",
+                RECEIVER_OPTIONS,
                 key_prefix="new_cp_out",
                 placeholder="ឧ. ក្រសួង ស្ថាប័ន មន្ទីរ អង្គភាព...",
             )
+            c1, c2 = st.columns([1, 1.3])
+            with c1:
+                responsible = render_dropdown_or_custom(
+                    "អ្នកទទួលខុសត្រូវ (រៀបចំឯកសារ) *",
+                    OWNER_OPTIONS,
+                    key_prefix="new_resp_out",
+                    placeholder="ឈ្មោះអ្នករៀបចំឯកសារ",
+                )
+            with c2:
+                notes = st.text_input("កំណត់សម្គាល់", placeholder="ឧ. ជាចំនួន..., / ភ្ជាប់ឧបសម្ព័ន្ធ...", key=f"new_notes_{nonce}")
+            resp_required_label = "អ្នកទទួលខុសត្រូវ (រៀបចំឯកសារ)"
+            cp_required_label = "កន្លែងទទួល"
         else:
-            counterparty = render_dropdown_or_custom(
-                cp_label,
-                cp_options,
-                key_prefix="new_cp_in",
-                placeholder="ឧ. ក្រសួង ស្ថាប័ន មន្ទីរ អង្គភាព...",
-            )
+            counterparty = st.text_input(
+                "អង្គភាពផ្ញើ *",
+                placeholder="វាយបញ្ចូលឈ្មោះអង្គភាពផ្ញើដោយផ្ទាល់...",
+                key=f"new_cp_in_{nonce}",
+            ).strip()
             subject = st.text_area("កម្មវត្ថុ / ខ្លឹមសារលិខិត *", height=80, placeholder="ឧ. របាយការណ៍..., លិខិតអញ្ជើញ..., សំណើ...", key=f"new_subject_{nonce}")
-
-        c1, c2 = st.columns([1, 1.3])
-        with c1:
-            responsible = render_dropdown_or_custom(
-                "អ្នកទទួលខុសត្រូវ (រៀបចំឯកសារ) *",
-                OWNER_OPTIONS,
-                key_prefix="new_resp",
-                placeholder="ឈ្មោះអ្នករៀបចំឯកសារ",
-            )
-        with c2:
-            notes = st.text_input("កំណត់សម្គាល់", placeholder="ឧ. ជាចំនួន..., / ភ្ជាប់ឧបសម្ព័ន្ធ...", key=f"new_notes_{nonce}")
+            c1, c2 = st.columns([1, 1.3])
+            with c1:
+                responsible = st.text_input(
+                    "ប្រធានអង្គភាព / អ្នកចុះហត្ថលេខា *",
+                    placeholder="ឈ្មោះប្រធានអង្គភាព (ម្ចាស់លិខិត) ដែលចុះហត្ថលេខា",
+                    key=f"new_resp_in_{nonce}",
+                ).strip()
+            with c2:
+                notes = st.text_input("កំណត់សម្គាល់", placeholder="ឧ. ជាចំនួន..., / ភ្ជាប់ឧបសម្ព័ន្ធ...", key=f"new_notes_{nonce}")
+            resp_required_label = "ប្រធានអង្គភាព / អ្នកចុះហត្ថលេខា"
+            cp_required_label = "អង្គភាពផ្ញើ"
 
         submit = st.button("ស្នើលេខចេញ" if is_outgoing else "ចុះបញ្ជីលិខិតចូល", type="primary", use_container_width=True, key=f"new_submit_btn_{nonce}")
         if submit:
-            missing = [n for n, v in [(cp_label, counterparty), ("អ្នកទទួលខុសត្រូវ (រៀបចំឯកសារ) *", responsible), ("កម្មវត្ថុ / ខ្លឹមសារលិខិត", subject)] if not v.strip()]
+            missing = [
+                n for n, v in [
+                    (cp_required_label, counterparty),
+                    (resp_required_label, responsible),
+                    ("កម្មវត្ថុ / ខ្លឹមសារលិខិត", subject),
+                ] if not str(v or "").strip()
+            ]
             if missing:
                 st.error("សូមបំពេញ៖ " + " ។ ".join(missing))
             else:
