@@ -1012,7 +1012,7 @@ def login():
                 users = st.secrets.get("users", {})
                 user = users.get(u)
                 if user and user.get("password") == p:
-                    set_persisted_auth(u, str(user.get("role", "staff")).lower())
+                    set_persisted_auth(u, str(user.get("role", "អ្នករៀបចំឯកសារ")).lower())
                     st.rerun()
                 else:
                     st.error("ឈ្មោះអ្នកប្រើប្រាស់ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ។")
@@ -1407,7 +1407,7 @@ else:
         render_sidebar_brand()
         st.markdown("## 📘 ប្រព័ន្ធលិខិត")
         st.write("អ្នកប្រើ៖ " + st.session_state.user)
-        st.write("តួនាទី៖ " + ("Admin" if st.session_state.role == "admin" else "Staff"))
+        st.write("តួនាទី៖ " + ("Admin" if st.session_state.role == "រដ្ឋបាល" else "Staff"))
         st.divider()
         if st.button("🏠 ទំព័រដើម", use_container_width=True, key="sidebar_home_btn"):
             if st.session_state.get("draft") and st.session_state["draft"].get("draft_id"):
