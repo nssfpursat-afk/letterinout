@@ -353,6 +353,7 @@ st.markdown(
 }
 
 [data-testid="stAppViewContainer"] .main,
+[data-testid="stDialog"],
 [data-testid="stMarkdownContainer"],
 [data-testid="stMarkdownContainer"] *,
 [data-testid="stHeading"],
@@ -363,16 +364,31 @@ input, textarea, select {
     text-shadow: none !important;
 }
 
-/* ប្លុកអក្សរលើប្រអប់បំពេញ (Main area only) — ពណ៌ខៀវចាស់ */
+/* ប្លុកអក្សរលើប្រអប់បំពេញ (ទាំង Main និង Dialog) — ពណ៌ខៀវចាស់ */
 [data-testid="stAppViewContainer"] .main [data-testid="stWidgetLabel"],
 [data-testid="stAppViewContainer"] .main [data-testid="stWidgetLabel"] *,
 [data-testid="stAppViewContainer"] .main [data-testid="stWidgetLabel"] p,
-[data-testid="stAppViewContainer"] .main [data-testid="stWidgetLabel"] label {
-    font-family: var(--font-khmer) !important;
+[data-testid="stAppViewContainer"] .main [data-testid="stWidgetLabel"] label,
+[data-testid="stDialog"] [data-testid="stWidgetLabel"],
+[data-testid="stDialog"] [data-testid="stWidgetLabel"] *,
+[data-testid="stDialog"] label {
     color: var(--navy-dark) !important;
     font-weight: 700 !important;
+    font-size: 14.5px !important;
     letter-spacing: 0px !important;
     text-shadow: none !important;
+}
+
+/* ពង្រីកចំណងជើងក្នុង Dialog / Popup */
+[data-testid="stDialog"] [data-testid="stHeading"],
+[data-testid="stDialog"] [data-testid="stHeading"] *,
+[data-testid="stDialog"] h1,
+[data-testid="stDialog"] h2,
+[data-testid="stDialog"] h3 {
+    color: var(--navy-dark) !important;
+    font-size: 21px !important;
+    font-weight: 700 !important;
+    line-height: 1.5 !important;
 }
 
 [data-testid="stIconMaterial"],
@@ -512,20 +528,20 @@ section.main > div.block-container {
     font-weight: 700 !important;
 }
 
-/* Header Banner */
+/* Header Banner (ពង្រីកចំណងជើងធំ) */
 .doc-title {
     position: relative;
     background: linear-gradient(105deg, var(--navy-dark) 0%, var(--navy-main) 58%, var(--navy-light) 100%);
     color: #ffffff !important;
     font-family: var(--font-title) !important;
-    padding: 16px 24px 16px 28px !important;
+    padding: 18px 26px 18px 30px !important;
     border-radius: 12px !important;
     border-left: 6px solid var(--gold) !important;
-    font-size: 17.5px !important;
+    font-size: 21px !important;
     font-weight: 400 !important;
-    line-height: 1.95 !important;
+    line-height: 2.05 !important;
     margin-top: 0.25rem !important;
-    margin-bottom: 1rem !important;
+    margin-bottom: 1.1rem !important;
     overflow: visible !important;
     box-shadow: 0 6px 18px rgba(11, 41, 70, 0.16);
 }
@@ -534,27 +550,27 @@ section.main > div.block-container {
 .number-box {
     background: linear-gradient(180deg, #ffffff 0%, var(--soft-blue-bg) 100%);
     border: 1px solid var(--soft-blue-border);
-    padding: 14px 18px;
+    padding: 16px 20px;
     border-radius: 12px;
     text-align: center;
-    margin-bottom: 0.8rem;
+    margin-bottom: 0.9rem;
     box-shadow: 0 3px 10px rgba(18, 63, 107, 0.06);
 }
 .number-box .num-caption {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-muted);
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--navy-dark);
 }
 .number-box h2 {
     color: var(--navy-dark) !important;
-    margin: 4px 0 !important;
-    font-size: 23px !important;
+    margin: 6px 0 !important;
+    font-size: 27px !important;
     font-weight: 700 !important;
 }
 .number-box .num-meta {
-    font-size: 13px;
+    font-size: 14px;
     color: var(--navy-main);
-    font-weight: 600;
+    font-weight: 700;
 }
 
 /* Badges */
@@ -562,7 +578,7 @@ section.main > div.block-container {
     display: inline-block;
     padding: 2px 10px;
     border-radius: 999px;
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 700;
     white-space: nowrap;
 }
@@ -587,25 +603,25 @@ section.main > div.block-container {
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
 }
 [data-testid="stMetricLabel"] p {
-    font-size: 12.5px !important;
-    color: var(--text-muted) !important;
-    font-weight: 600 !important;
+    font-size: 13px !important;
+    color: var(--navy-dark) !important;
+    font-weight: 700 !important;
 }
 [data-testid="stMetricValue"] {
-    font-size: 24px !important;
+    font-size: 25px !important;
     color: var(--navy-dark) !important;
     font-weight: 700 !important;
     line-height: 1.25 !important;
 }
 
-/* Record Grid */
+/* Record Grid (ពង្រីកចំណងជើងក្នុង Card / Popup) */
 .rec-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px 20px;
+    gap: 10px 22px;
 }
 .rec-item {
-    padding: 4px 0 6px 0;
+    padding: 5px 0 7px 0;
     border-bottom: 1px dashed var(--border-subtle);
 }
 .rec-item.full {
@@ -613,14 +629,14 @@ section.main > div.block-container {
     border-bottom: none;
 }
 .rec-label {
-    font-size: 12px;
-    color: var(--navy-main);
-    font-weight: 700;
+    font-size: 14px;
+    color: var(--navy-dark) !important;
+    font-weight: 700 !important;
 }
 .rec-val {
-    font-size: 14px;
+    font-size: 15px;
     color: var(--text-main);
-    margin-top: 2px;
+    margin-top: 3px;
     word-break: break-word;
 }
 
@@ -659,7 +675,7 @@ iframe[title="streamlit_components_v1.components_html"] {
         padding-top: 4.1rem !important;
     }
     .rec-grid { grid-template-columns: 1fr; }
-    .doc-title { font-size: 15px !important; padding: 14px 16px !important; line-height: 1.9 !important; }
+    .doc-title { font-size: 17px !important; padding: 15px 18px !important; line-height: 2.0 !important; }
 }
 </style>""",
     unsafe_allow_html=True,
