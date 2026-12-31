@@ -801,11 +801,11 @@ def show_record(r):
     ordered_items = [
         ("កម្មវត្ថុ / ខ្លឹមសារលិខិត", r.get("subject", ""), True),
         (cp_label, r.get("counterparty") or r.get("senderOrReceiver", ""), False),
-        ("អ្នកទទួលខុសត្រូវ(រៀបចំឯកសារ) ***", r.get("responsible", ""), False),
+        ("អ្នកទទួលខុសត្រូវ (រៀបចំឯកសារ) *", r.get("responsible", ""), False),
         ("កំណត់សម្គាល់", r.get("notes", ""), True),
     ] if is_outgoing else [
         (cp_label, r.get("counterparty") or r.get("senderOrReceiver", ""), False),
-        ("អ្នកទទួលខុសត្រូវ(រៀបចំឯកសារ) ***", r.get("responsible", ""), False),
+        ("អ្នកទទួលខុសត្រូវ (រៀបចំឯកសារ) *", r.get("responsible", ""), False),
         ("កម្មវត្ថុ / ខ្លឹមសារលិខិត", r.get("subject", ""), True),
         ("កំណត់សម្គាល់", r.get("notes", ""), True),
     ]
@@ -1031,7 +1031,7 @@ def _render_edit_fields(d, is_outgoing):
             cp_options,
             key_prefix=f"edit_cp_{draft_id}",
             initial_value=d.get("counterparty", ""),
-            placeholder="ឧ. ក្រុមហ៊ុន ABC / ក្រសួងការពារជាតិ...",
+            placeholder="ឧ. ក្រសួង ស្ថាប័ន មន្ទីរ អង្គភាព...",
         )
     else:
         counterparty_edit = render_dropdown_or_custom(
@@ -1039,12 +1039,12 @@ def _render_edit_fields(d, is_outgoing):
             cp_options,
             key_prefix=f"edit_cp_{draft_id}",
             initial_value=d.get("counterparty", ""),
-            placeholder="ឧ. ក្រុមហ៊ុន ABC / ក្រសួងការពារជាតិ...",
+            placeholder="ឧ. ក្រសួង ស្ថាប័ន មន្ទីរ អង្គភាព...",
         )
         subject_edit = st.text_area("កម្មវត្ថុ / ខ្លឹមសារលិខិត", d.get("subject", ""), height=80, key=f"edit_subject_{nonce}")
 
     responsible_edit = render_dropdown_or_custom(
-        "អ្នកទទួលខុសត្រូវ(រៀបចំឯកសារ) ***",
+        "អ្នកទទួលខុសត្រូវ (រៀបចំឯកសារ) *",
         OWNER_OPTIONS,
         key_prefix=f"edit_resp_{draft_id}",
         initial_value=d.get("responsible", ""),
@@ -1154,7 +1154,7 @@ def staff_page():
         c1, c2 = st.columns([1, 1.3])
         with c1:
             responsible = render_dropdown_or_custom(
-                "អ្នកទទួលខុសត្រូវ *",
+                "អ្នកទទួលខុសត្រូវ (រៀបចំឯកសារ) *",
                 OWNER_OPTIONS,
                 key_prefix="new_resp",
                 placeholder="ឈ្មោះអ្នករៀបចំឯកសារ",
@@ -1164,7 +1164,7 @@ def staff_page():
 
         submit = st.button("ស្នើលេខចេញ" if is_outgoing else "ចុះបញ្ជីលិខិតចូល", type="primary", use_container_width=True, key=f"new_submit_btn_{nonce}")
         if submit:
-            missing = [n for n, v in [(cp_label, counterparty), ("អ្នកទទួលខុសត្រូវ(រៀបចំឯកសារ) ***", responsible), ("កម្មវត្ថុ / ខ្លឹមសារលិខិត", subject)] if not v.strip()]
+            missing = [n for n, v in [(cp_label, counterparty), ("អ្នកទទួលខុសត្រូវ (រៀបចំឯកសារ) *", responsible), ("កម្មវត្ថុ / ខ្លឹមសារលិខិត", subject)] if not v.strip()]
             if missing:
                 st.error("សូមបំពេញ៖ " + " ។ ".join(missing))
             else:
