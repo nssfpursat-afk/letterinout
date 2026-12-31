@@ -302,7 +302,7 @@ def send_telegram_notify(text: str, return_detail: bool = False):
 def format_record_telegram_message(rec: dict, is_outgoing: bool) -> str:
     doc_label = "📤 លិខិតចេញ (Outgoing)" if is_outgoing else "📥 លិខិតចូល (Incoming)"
     cp_label = "កន្លែងទទួល" if is_outgoing else "អង្គភាពផ្ញើ"
-    resp_label = "អ្នកទទួលខុសត្រូវ (រៀបចំឯកសារ)" if is_outgoing else "ប្រធានអង្គភាព / អ្នកចុះហត្ថលេខា"
+    resp_label = "ប្រធានអង្គភាព / អ្នកចុះហត្ថលេខា" if is_outgoing else "ប្រធានអង្គភាព / អ្នកចុះហត្ថលេខា"
     doc_no = html.escape(clean_doc_number(rec.get("document_no") or rec.get("docNumber") or ""))
     doc_date = html.escape(format_date_display(rec.get("date") or rec.get("docDate") or ""))
     subject = html.escape(str(rec.get("subject") or "—"))
@@ -836,7 +836,7 @@ def render_dropdown_or_custom(
 def show_record(r):
     is_outgoing = normalize_doc_code(r.get("doc_type") or r.get("docType")) == "OUTGOING"
     cp_label = "អ្នកទទួល / អង្គភាពទទួល" if is_outgoing else "អ្នកផ្ញើ / អង្គភាពផ្ញើ"
-    resp_label = "អ្នកទទួលខុសត្រូវ (រៀបចំឯកសារ) *" if is_outgoing else "ប្រធានអង្គភាព / អ្នកចុះហត្ថលេខា *"
+    resp_label = "ប្រធានអង្គភាព / អ្នកចុះហត្ថលេខា *" if is_outgoing else "ប្រធានអង្គភាព / អ្នកចុះហត្ថលេខា *"
     ordered_items = [
         ("កម្មវត្ថុ / ខ្លឹមសារលិខិត", r.get("subject", ""), True),
         (cp_label, r.get("counterparty") or r.get("senderOrReceiver", ""), False),
@@ -1090,7 +1090,7 @@ def _render_edit_fields(d, is_outgoing):
             placeholder="ឧ. ក្រសួង ស្ថាប័ន មន្ទីរ អង្គភាព...",
         )
         responsible_edit = render_dropdown_or_custom(
-            "អ្នកទទួលខុសត្រូវ (រៀបចំឯកសារ) *",
+            "ប្រធានអង្គភាព / អ្នកចុះហត្ថលេខា *",
             OWNER_OPTIONS,
             key_prefix=f"edit_resp_{draft_id}",
             initial_value=d.get("responsible", ""),
@@ -1207,14 +1207,14 @@ def staff_page():
             c1, c2 = st.columns([1, 1.3])
             with c1:
                 responsible = render_dropdown_or_custom(
-                    "អ្នកទទួលខុសត្រូវ (រៀបចំឯកសារ) *",
+                    "ប្រធានអង្គភាព / អ្នកចុះហត្ថលេខា *",
                     OWNER_OPTIONS,
                     key_prefix="new_resp_out",
                     placeholder="ឈ្មោះអ្នករៀបចំឯកសារ",
                 )
             with c2:
                 notes = st.text_input("កំណត់សម្គាល់", placeholder="ឧ. ជាចំនួន..., / ភ្ជាប់ឧបសម្ព័ន្ធ...", key=f"new_notes_{nonce}")
-            resp_required_label = "អ្នកទទួលខុសត្រូវ (រៀបចំឯកសារ)"
+            resp_required_label = "ប្រធានអង្គភាព / អ្នកចុះហត្ថលេខា"
             cp_required_label = "កន្លែងទទួល"
         else:
             counterparty = st.text_input(
