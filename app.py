@@ -107,7 +107,7 @@ def get_form_nonce() -> str:
     return str(st.session_state["session_epoch"])
 
 
-def clear_selection_state(bump_nonce: bool = True):
+def clear_selection_state(bump_nonce: bool = True, keep_popup: bool = False):
     keys_to_remove = [
         k for k in list(st.session_state.keys())
         if k.endswith("_sel")
@@ -123,10 +123,13 @@ def clear_selection_state(bump_nonce: bool = True):
     for k in keys_to_remove:
         st.session_state.pop(k, None)
 
-    for k in [
+    keys_to_clear = [
         "draft", "editing", "last_confirmed",
         "trigger_pdf_once", "admin_filters", "admin_form_ver",
-    ]:
+    ]
+    if not keep_popup:
+        keys_to_clear.append("incoming_popup")
+    for k in keys_to_clear:
         st.session_state.pop(k, None)
 
     if bump_nonce:
@@ -354,10 +357,20 @@ st.markdown(
 [data-testid="stMarkdownContainer"] *,
 [data-testid="stHeading"],
 [data-testid="stHeading"] *,
-[data-testid="stWidgetLabel"],
-[data-testid="stWidgetLabel"] *,
 input, textarea, select {
     font-family: var(--font-khmer) !important;
+    letter-spacing: 0px !important;
+    text-shadow: none !important;
+}
+
+/* ប្លុកអក្សរលើប្រអប់បំពេញ (Main area only) — ពណ៌ខៀវចាស់ */
+[data-testid="stAppViewContainer"] .main [data-testid="stWidgetLabel"],
+[data-testid="stAppViewContainer"] .main [data-testid="stWidgetLabel"] *,
+[data-testid="stAppViewContainer"] .main [data-testid="stWidgetLabel"] p,
+[data-testid="stAppViewContainer"] .main [data-testid="stWidgetLabel"] label {
+    font-family: var(--font-khmer) !important;
+    color: var(--navy-dark) !important;
+    font-weight: 700 !important;
     letter-spacing: 0px !important;
     text-shadow: none !important;
 }
@@ -818,6 +831,25 @@ def show_record(r):
     st.markdown(f'<div class="rec-grid">{"".join(items_html)}</div>', unsafe_allow_html=True)
 
 
+@st.dialog("✅ បានចុះបញ្ជីលិខិតចូលផ្លូវការ")
+def incoming_confirmed_dialog(rec: dict):
+    doc_no = clean_doc_number(rec.get("document_no") or rec.get("docNumber") or "")
+    doc_date = format_date_display(rec.get("date") or rec.get("docDate") or "")
+    st.markdown(
+        f"""<div class="number-box">
+            <div class="num-caption">លេខលិខិតចូលផ្លូវការ · {doc_badge_html("លិខិតចូល")}</div>
+            <h2>{html.escape(doc_no)}</h2>
+            <div class="num-meta">កាលបរិច្ឆេទ៖ {html.escape(doc_date)}</div>
+        </div>""",
+        unsafe_allow_html=True,
+    )
+    with st.container(border=True):
+        show_record(rec)
+    if st.button("យល់ព្រម / បិទ", type="primary", use_container_width=True, key="close_incoming_popup_btn"):
+        st.session_state.pop("incoming_popup", None)
+        st.rerun()
+
+
 def build_excel_bytes(records):
     import openpyxl
 
@@ -1065,6 +1097,9 @@ def staff_page():
     if "draft" not in st.session_state:
         st.session_state.draft = None
 
+    if st.session_state.get("incoming_popup"):
+        incoming_confirmed_dialog(st.session_state["incoming_popup"])
+
     if st.session_state.draft:
         d = normalize_draft(st.session_state.draft)
         is_out_draft = normalize_doc_code(d.get("doc_type")) == "OUTGOING"
@@ -1216,7 +1251,8 @@ def staff_page():
                     rec["target_sheet"] = rec.get("targetSheet") or "Incoming"
                     send_telegram_notify(format_record_telegram_message(rec, is_outgoing=False))
                     st.session_state.last_confirmed = rec
-                    clear_selection_state(bump_nonce=True)
+                    st.session_state.incoming_popup = rec
+                    clear_selection_state(bump_nonce=True, keep_popup=True)
                     st.rerun()
 
 
